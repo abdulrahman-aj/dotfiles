@@ -6,6 +6,10 @@
 # mise's shims put its tools (claude, codex, ...) on PATH without the prompt
 # hook that `mise activate` needs, so one-shots and scripts find them too.
 PATH=$HOME/.local/share/mise/shims:$PATH
+# t3-sandbox up clones this repo into the sandbox and runs its make install,
+# so the sandbox's agents get the same instructions and skills. Exported here
+# so fish terminals, which bash hands over to below, inherit it too.
+export T3_SANDBOX_AGENT_CONFIG=abdulrahman-aj/agent-config
 
 [[ $- != *i* ]] && return
 
