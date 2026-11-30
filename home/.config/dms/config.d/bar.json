@@ -35,10 +35,6 @@
           "keyboardLayoutNameCompactMode": true
         },
         "battery",
-        {
-          "id": "duxAiUsage",
-          "enabled": true
-        },
         "controlCenterButton"
       ],
       "innerPadding": -2,
