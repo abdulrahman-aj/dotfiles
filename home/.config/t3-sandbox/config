@@ -1,0 +1,3 @@
+# t3-sandbox up clones this repo into the sandbox and runs its make install,
+# so the sandbox's agents get the same instructions and skills.
+T3_SANDBOX_AGENT_CONFIG=abdulrahman-aj/agent-config
