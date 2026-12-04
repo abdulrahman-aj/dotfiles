@@ -45,8 +45,7 @@
   "autoResumeLimitedThreads": true,
   "linkedEnvironmentsEnabled": true,
   "sidebarAutoSettleOnMerge": false,
-  "defaultTheme": "omarchy",
-  "defaultThemeSetAt": "2026-10-16T18:15:17.100Z",
+  "defaultThemeSetAt": "2026-12-04T02:18:19.881Z",
   "providerInstances": {
     "opencode": {
       "driver": "opencode",
