@@ -34,9 +34,6 @@ installing packages or changing the login shell.
   `TARGET`, preserves unrelated existing configurations, and is safe to retry.
 - Arch app/tool setup uses Pacman with configured binary repositories, restricted
   to the real `$HOME`. Do not introduce AUR builds or require an AUR helper.
-- A conflicting link into the agent-config checkout (a file that moved here from
-  there) is replaced only if its contents match the repo's copy; otherwise `make`
-  stops before changing anything. Other conflicting links are backed up as is.
 - All files in `home/` are stowed. OpenCode configuration belongs exclusively
   to agent-config.
 - The repo owns `mimeapps.list` and `xdg-terminals.list` (which sets terminal

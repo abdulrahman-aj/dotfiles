@@ -21,7 +21,7 @@ agents:
 
 stow:
 	@bash scripts/check-prereqs.sh
-	@AGENT_CONFIG_DIR="$(AGENT_CONFIG_DIR)" bash scripts/manage-conflicts.sh backup "$(TARGET_ABS)"
+	@bash scripts/manage-conflicts.sh backup "$(TARGET_ABS)"
 	$(STOW) $(STOW_FLAGS) -R -t "$(TARGET_ABS)" home
 
 fisher:

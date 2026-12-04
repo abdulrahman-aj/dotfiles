@@ -85,42 +85,12 @@ if [[ "$mode" == "check" ]]; then
     exit 1
 fi
 
-# Files that moved here from agent-config are links into its checkout, holding
-# live state that agent-config's update discards. Replace one only when the
-# repo's copy matches, so the new link resolves to the same contents. Checked
-# before any move, so a refusal leaves the home untouched. Other links keep
-# the plain backup below.
-agent_config="$(realpath -m "${AGENT_CONFIG_DIR:-$target/agent-config}")"
-from_agent_config() {
-    [[ -L "$1" && -f "$1" && "$(realpath "$1")" == "$agent_config"/* ]]
-}
-
-declare -a diverged=()
-for relative_path in "${conflicts[@]}"; do
-    existing="$target/$relative_path"
-    from_agent_config "$existing" && [[ -f "$package_root/$relative_path" ]] || continue
-    cmp -s "$existing" "$package_root/$relative_path" || diverged+=("$relative_path")
-done
-if ((${#diverged[@]})); then
-    echo "These links into agent-config differ from the repo's copy; copy them into home/ or remove them, then rerun make:" >&2
-    for relative_path in "${diverged[@]}"; do
-        printf '  - %s -> %s\n' "$target/$relative_path" "$(realpath "$target/$relative_path")" >&2
-    done
-    exit 1
-fi
-
 backup_root="$target/.dotfiles-backups/$(date -u +%Y%m%dT%H%M%SZ)-$$"
 
 for relative_path in "${conflicts[@]}"; do
     source_path="$target/$relative_path"
     backup_path="$backup_root/$relative_path"
     mkdir -p "$(dirname "$backup_path")"
-    if from_agent_config "$source_path"; then
-        # Back up the contents: agent-config is about to drop the file.
-        cp -- "$source_path" "$backup_path"
-        rm -- "$source_path"
-    else
-        mv -- "$source_path" "$backup_path"
-    fi
+    mv -- "$source_path" "$backup_path"
     printf 'Backed up %s -> %s\n' "$source_path" "$backup_path"
 done
