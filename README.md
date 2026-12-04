@@ -21,7 +21,10 @@ make
 OpenCode configuration belongs to agent-config.
 On Arch, it also installs personal apps and Nix and sets Bash as the
 login shell; interactive terminals start Fish. Conflicting dotfiles are
-backed up under `~/.dotfiles-backups/`.
+backed up under `~/.dotfiles-backups/`. On Arch, `make` also installs
+`t3-sandbox` from its signed Pacman repository. In an interactive terminal,
+it offers to create a missing sandbox and lets you set memory and CPU limits.
+First-time creation can take about 15 minutes and may upgrade the system.
 
 Desktop preferences target Niri and Dux Shell. Personal Niri settings live in
 `~/.config/niri/overrides.kdl`, which arch-niri-dux loads last. The managed MIME
