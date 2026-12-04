@@ -48,6 +48,12 @@ for layout and deployment details. This repo installs the OpenCode binary;
 agent-config owns its configuration.
 OpenCode agent profiles are retired; T3 selects providers and models.
 
+## T3 settings
+
+`home/.t3/userdata/` holds T3's settings for personal machines; agent sandboxes
+never get them. T3 writes UI changes through the links, and this repo is public,
+so check new keys in a diff for secrets before committing.
+
 ## Constraints
 
 - Keep dotfile configuration portable; avoid platform- or package-manager-specific assumptions.

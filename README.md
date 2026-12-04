@@ -27,6 +27,19 @@ Desktop preferences target Niri and Dux Shell. Personal Niri settings live in
 `~/.config/niri/overrides.kdl`, which arch-niri-dux loads last. The managed MIME
 configuration sets Zen as the default browser.
 
+## T3 settings
+
+`make` links T3's `settings.json` and `client-settings.json`, so UI changes
+show up in git. This repo is public, so GitHub secret scanning with push
+protection blocks pushes that contain a known secret format.
+
+T3 runs Gemini through its Antigravity provider. `binaryPath: agy` makes it use
+the `agy` CLI that setup installs with the other harnesses, instead of a runtime
+T3 downloads. T3 gives `agy` a private profile, so signing in from a terminal
+doesn't sign T3 in: sign in once per machine in T3's Antigravity provider
+settings. T3 0.1.11 or newer is needed for that profile to pick up
+`~/.gemini/AGENTS.md` and for sign-in on a headless host.
+
 ## Commands
 
 - `make bootstrap` — run app and shell setup without linking dotfiles.
