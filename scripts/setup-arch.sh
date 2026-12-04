@@ -5,11 +5,15 @@ set -euo pipefail
 target="$(realpath -m "${1:-$HOME}")"
 [[ "$target" == "$(realpath -m "$HOME")" ]] || exit 0
 
+# shellcheck source=scripts/setup-t3-sandbox.sh
+source "$(dirname "${BASH_SOURCE[0]}")/setup-t3-sandbox.sh"
+setup_t3_sandbox_repo
+
 sudo pacman -Syu --needed --noconfirm \
     alacritty neovim python fish stow git curl github-cli git-delta \
     starship zoxide eza fzf fd bat tldr lazygit jq ttf-jetbrains-mono-nerd zed mise \
     nodejs npm nix worktrunk dosfstools ntfs-3g usb_modeswitch \
-    google-chrome zen-browser-bin t3code-bin tailscale
+    google-chrome zen-browser-bin t3code-bin tailscale t3-sandbox
 sudo systemctl enable --now nix-daemon.service nix-daemon.socket
 
 if tailscale status &>/dev/null; then
@@ -26,6 +30,8 @@ elif [[ -t 0 ]]; then
     *) echo "Skipping Tailscale setup." ;;
     esac
 fi
+
+offer_t3_sandbox
 
 mise use -g claude herdr codex agy npm:hunkdiff opencode
 
