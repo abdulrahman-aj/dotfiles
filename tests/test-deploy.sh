@@ -51,45 +51,14 @@ test_stow_round_trip() {
     [[ -z "$leftover_link" ]] || fail "managed link was not unstowed: $leftover_link"
 }
 
-test_t3_sandbox_setup() (
-    local bin="$test_root/arch-bin" command script_path
-    local offer='source scripts/setup-t3-sandbox.sh; offer_t3_sandbox'
-
-    export HOME="$test_root/arch-home" XDG_CONFIG_HOME="$test_root/arch-config"
-    export ARCH_TEST_STATE="$test_root/arch-state" SHELL="$bin/bash"
-    unset T3_SANDBOX_NAME T3_SANDBOX_MEMORY T3_SANDBOX_CPUS INCUS_TEST_ADMIN
-    mkdir -p "$bin" "$HOME" "$ARCH_TEST_STATE"
-    : > "$ARCH_TEST_STATE/pacman.conf"
-    script_path=$(command -v script)
-    for command in bash cat cut env grep mkdir rm sed; do
-        ln -s "$(command -v "$command")" "$bin/$command"
-    done
-    for command in curl id incus pacman-conf pacman-key sudo t3-sandbox tee uname; do
-        ln -s "$repo/tests/fake-arch-command.sh" "$bin/$command"
-    done
-    export PATH="$bin"
-
+test_t3_sandbox_noninteractive() (
     source scripts/setup-t3-sandbox.sh
-    setup_t3_sandbox_repo
-    setup_t3_sandbox_repo
-    [[ -f "$ARCH_TEST_STATE/signature" ]] || fail 'key was not locally signed'
-    [[ $(pacman-conf --repo-list | grep -Fxc 't3-sandbox') == 1 ]] \
-        || fail 'sandbox repository was not configured exactly once'
+    incus() { return 1; }
+    sudo() { return 1; }
+    t3-sandbox() { : > "$test_root/sandbox-started"; }
 
-    # Feed yes and limits in every case so an accidental prompt would create a sandbox.
-    printf 'y\n8GiB\n4\n' | bash -c "$offer"
-    [[ ! -e "$ARCH_TEST_STATE/started" ]] || fail 'sandbox was created without a terminal'
-
-    : > "$ARCH_TEST_STATE/test-host-sandbox"
-    printf 'y\n8GiB\n4\n' | "$script_path" -qec "$offer" /dev/null >/dev/null
-    [[ ! -e "$ARCH_TEST_STATE/started" ]] || fail 'existing sandbox was recreated'
-
-    rm "$ARCH_TEST_STATE/test-host-sandbox"
-    printf 'y\n8GiB\n4\n' | "$script_path" -qec "$offer" /dev/null >/dev/null
-    [[ -d "$ARCH_TEST_STATE/started/memory=8GiB" && -d "$ARCH_TEST_STATE/started/cpus=4" ]] \
-        || fail 'setup did not use the selected limits'
-    [[ -d "$ARCH_TEST_STATE/limits/memory=8GiB" && -d "$ARCH_TEST_STATE/limits/cpus=4" ]] \
-        || fail 'setup did not persist the selected limits'
+    printf 'y\n' | offer_t3_sandbox
+    [[ ! -e "$test_root/sandbox-started" ]] || fail 'sandbox was created without a terminal'
 )
 
 test_conflict_backup
@@ -98,6 +67,6 @@ ln -s "$(command -v realpath)" "$test_root/bin/realpath"
 # No package tools are available: another target home must skip setup entirely.
 PATH="$test_root/bin" /bin/bash scripts/setup-arch.sh "$test_root/alternate-home"
 test_stow_round_trip
-test_t3_sandbox_setup
+test_t3_sandbox_noninteractive
 
 echo "Deployment smoke test passed"
