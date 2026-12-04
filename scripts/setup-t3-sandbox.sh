@@ -2,23 +2,11 @@
 
 setup_t3_sandbox_repo() {
     local key=AA04A3F0011865CE282DDA47C274B759F6281702
-    local gpg_dir master signatures repos
-    local -a gpg
+    local repos
 
-    gpg_dir=$(pacman-conf GPGDir)
-    gpg=(sudo gpg --homedir "$gpg_dir" --batch --with-colons --quiet)
     if ! sudo pacman-key --list-keys "$key" &>/dev/null; then
         curl -fsSL https://abdulrahman-aj.github.io/t3-sandbox/key.asc |
             sudo pacman-key --add -
-    fi
-
-    # An interrupted import can leave the key present but unsigned.
-    master=$("${gpg[@]}" --list-secret-keys | awk -F: '$1 == "sec" && !seen++ { print $5 }')
-    signatures=$("${gpg[@]}" --check-signatures "$key")
-    if ! awk -F: -v master="$master" '
-        $1 == "sig" && $2 == "!" && $5 == master && $11 ~ /l$/ { signed = 1 }
-        END { exit !signed }
-    ' <<<"$signatures"; then
         sudo pacman-key --lsign-key "$key"
     fi
 
@@ -29,29 +17,13 @@ setup_t3_sandbox_repo() {
     fi
 }
 
-t3_sandbox_name() {
-    local config="${XDG_CONFIG_HOME:-$HOME/.config}/t3-sandbox/config"
-    local name=${T3_SANDBOX_NAME-} line
-    if [[ ! -v T3_SANDBOX_NAME && -f "$config" ]]; then
-        while IFS= read -r line || [[ -n "$line" ]]; do
-            [[ "$line" == T3_SANDBOX_NAME=* ]] || continue
-            name=${line#*=}
-            name=${name%$'\r'}
-            if [[ $name =~ ^\"(.*)\"$ || $name =~ ^\'(.*)\'$ ]]; then
-                name=${BASH_REMATCH[1]}
-            fi
-            break
-        done < "$config"
-    fi
-    printf '%s\n' "${name:-$(uname -n | cut -d. -f1)-sandbox}"
-}
-
 offer_t3_sandbox() {
     [[ -t 0 ]] || return 0
 
-    local name reply memory cpus setting
+    local name reply memory cpus
     local -a up=(env) limits=() as_incus=()
-    name=$(t3_sandbox_name)
+    # Dotfiles use the default name. If you set a custom name, decline the extra offer.
+    name="$(uname -n | cut -d. -f1)-sandbox"
     # A config query also finds stopped instances. After the package install,
     # cached sudo can query Incus if this shell predates incus-admin membership.
     if incus config show "local:$name" </dev/null &>/dev/null ||
@@ -86,13 +58,9 @@ offer_t3_sandbox() {
     fi
 
     (( ${#limits[@]} )) || return 0
-    # Unlike up, limits uses the caller's groups. Keep settings the CLI reads
-    # from the environment when giving it incus-admin before the next login.
+    # Unlike up, limits needs incus-admin in the calling process.
     if [[ " $(id -nG) " != *" incus-admin "* ]]; then
         as_incus=(sudo -u "$USER" -g incus-admin env "HOME=$HOME")
-        for setting in XDG_CONFIG_HOME T3_SANDBOX_NAME T3_SANDBOX_MEMORY T3_SANDBOX_CPUS T3_SANDBOX_CPU_PRIORITY; do
-            [[ -v "$setting" ]] && as_incus+=("$setting=${!setting}")
-        done
     fi
     if ! "${as_incus[@]}" t3-sandbox limits "${limits[@]}"; then
         printf 'To save your T3 sandbox limits, run t3-sandbox limits' >&2

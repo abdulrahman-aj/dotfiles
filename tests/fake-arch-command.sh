@@ -7,7 +7,7 @@ case "${0##*/}" in
         if [[ "$1" == -n ]]; then shift; fi
         case "$1" in
             -u) shift 4; INCUS_TEST_ADMIN=1 exec "$@" ;;
-            pacman-key|gpg|tee) exec "$@" ;;
+            pacman-key|tee) exec "$@" ;;
             *) exit 1 ;;
         esac
         ;;
@@ -21,20 +21,8 @@ case "${0##*/}" in
             *) exit 1 ;;
         esac
         ;;
-    gpg)
-        case "${6-}" in
-            --list-secret-keys) printf 'sec::::master:\n' ;;
-            --check-signatures)
-                if [[ -f "$state/signature" ]]; then
-                    printf 'sig:!:::master::::::13l:\n'
-                fi
-                ;;
-            *) exit 1 ;;
-        esac
-        ;;
     pacman-conf)
         case "$1" in
-            GPGDir) printf '%s/keyring\n' "$state" ;;
             --repo-list) sed -n 's/^\[\(.*\)\]$/\1/p' "$state/pacman.conf" ;;
             *) exit 1 ;;
         esac
@@ -42,6 +30,7 @@ case "${0##*/}" in
     curl) printf 'downloaded key\n' ;;
     tee) cat >> "$state/pacman.conf" ;;
     id) printf 'users\n' ;;
+    uname) printf 'test-host.example\n' ;;
     incus)
         [[ ${INCUS_TEST_ADMIN-} == 1 && "$2" == show && -f "$state/${3#local:}" ]]
         ;;

@@ -55,23 +55,21 @@ test_t3_sandbox_setup() (
     local bin="$test_root/arch-bin" command script_path
     local offer='source scripts/setup-t3-sandbox.sh; offer_t3_sandbox'
 
-    export HOME="$test_root/arch-home" XDG_CONFIG_HOME="$test_root/arch-home/.config"
+    export HOME="$test_root/arch-home" XDG_CONFIG_HOME="$test_root/arch-config"
     export ARCH_TEST_STATE="$test_root/arch-state" SHELL="$bin/bash"
     unset T3_SANDBOX_NAME T3_SANDBOX_MEMORY T3_SANDBOX_CPUS INCUS_TEST_ADMIN
-    mkdir -p "$bin" "$XDG_CONFIG_HOME/t3-sandbox" "$ARCH_TEST_STATE"
+    mkdir -p "$bin" "$HOME" "$ARCH_TEST_STATE"
     : > "$ARCH_TEST_STATE/pacman.conf"
     script_path=$(command -v script)
-    for command in awk bash cat cut env grep mkdir sed uname; do
+    for command in bash cat cut env grep mkdir rm sed; do
         ln -s "$(command -v "$command")" "$bin/$command"
     done
-    for command in curl gpg id incus pacman-conf pacman-key sudo t3-sandbox tee; do
+    for command in curl id incus pacman-conf pacman-key sudo t3-sandbox tee uname; do
         ln -s "$repo/tests/fake-arch-command.sh" "$bin/$command"
     done
     export PATH="$bin"
 
     source scripts/setup-t3-sandbox.sh
-    # An imported key without a local signature must be recoverable.
-    : > "$ARCH_TEST_STATE/key"
     setup_t3_sandbox_repo
     setup_t3_sandbox_repo
     [[ -f "$ARCH_TEST_STATE/signature" ]] || fail 'key was not locally signed'
@@ -82,13 +80,11 @@ test_t3_sandbox_setup() (
     printf 'y\n8GiB\n4\n' | bash -c "$offer"
     [[ ! -e "$ARCH_TEST_STATE/started" ]] || fail 'sandbox was created without a terminal'
 
-    printf 'T3_SANDBOX_NAME="custom-sandbox"' > "$XDG_CONFIG_HOME/t3-sandbox/config"
-    : > "$ARCH_TEST_STATE/custom-sandbox"
+    : > "$ARCH_TEST_STATE/test-host-sandbox"
     printf 'y\n8GiB\n4\n' | "$script_path" -qec "$offer" /dev/null >/dev/null
     [[ ! -e "$ARCH_TEST_STATE/started" ]] || fail 'existing sandbox was recreated'
 
-    # An explicitly selected different sandbox still gets offered, and limits survive up.
-    export T3_SANDBOX_NAME=another-sandbox
+    rm "$ARCH_TEST_STATE/test-host-sandbox"
     printf 'y\n8GiB\n4\n' | "$script_path" -qec "$offer" /dev/null >/dev/null
     [[ -d "$ARCH_TEST_STATE/started/memory=8GiB" && -d "$ARCH_TEST_STATE/started/cpus=4" ]] \
         || fail 'setup did not use the selected limits'
