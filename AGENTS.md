@@ -34,8 +34,9 @@ installing packages or changing the login shell.
   `TARGET`, preserves unrelated existing configurations, and is safe to retry.
 - Arch app/tool setup uses Pacman with configured binary repositories, restricted
   to the real `$HOME`. Do not introduce AUR builds or require an AUR helper.
-- A conflicting link into another checkout is replaced only if its contents match
-  the repo's copy; otherwise `make` stops before changing anything.
+- A conflicting link into the agent-config checkout (a file that moved here from
+  there) is replaced only if its contents match the repo's copy; otherwise `make`
+  stops before changing anything. Other conflicting links are backed up as is.
 - All files in `home/` are stowed. OpenCode configuration belongs exclusively
   to agent-config.
 - The repo owns `mimeapps.list` and `xdg-terminals.list` (which sets terminal
@@ -54,10 +55,7 @@ OpenCode agent profiles are retired; T3 selects providers and models.
 
 `home/.t3/userdata/` holds T3's settings for personal machines; agent sandboxes
 never get them. T3 writes UI changes through the links, and this repo is public,
-so `scripts/check-t3-settings.py` rejects unreviewed top-level keys and anything
-that looks like a secret. It runs in `make test`, in CI, and as a pre-commit hook
-that `make` enables. When it reports a new key, check what T3 stores there before
-adding it to the allowlist.
+so check new keys in a diff for secrets before committing.
 
 ## Constraints
 

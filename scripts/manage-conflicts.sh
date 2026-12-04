@@ -85,18 +85,24 @@ if [[ "$mode" == "check" ]]; then
     exit 1
 fi
 
-# A link into another checkout (a file that moved here from agent-config) holds
-# live state the other repo may discard. Replace it only when the repo's copy
-# matches, so the new link resolves to the same contents. Checked before any
-# move, so a refusal leaves the home untouched.
+# Files that moved here from agent-config are links into its checkout, holding
+# live state that agent-config's update discards. Replace one only when the
+# repo's copy matches, so the new link resolves to the same contents. Checked
+# before any move, so a refusal leaves the home untouched. Other links keep
+# the plain backup below.
+agent_config="$(realpath -m "${AGENT_CONFIG_DIR:-$target/agent-config}")"
+from_agent_config() {
+    [[ -L "$1" && -f "$1" && "$(realpath "$1")" == "$agent_config"/* ]]
+}
+
 declare -a diverged=()
 for relative_path in "${conflicts[@]}"; do
     existing="$target/$relative_path"
-    [[ -L "$existing" && -f "$existing" && -f "$package_root/$relative_path" ]] || continue
+    from_agent_config "$existing" && [[ -f "$package_root/$relative_path" ]] || continue
     cmp -s "$existing" "$package_root/$relative_path" || diverged+=("$relative_path")
 done
 if ((${#diverged[@]})); then
-    echo "These links differ from the repo's copy; copy them into home/ or remove them, then rerun make:" >&2
+    echo "These links into agent-config differ from the repo's copy; copy them into home/ or remove them, then rerun make:" >&2
     for relative_path in "${diverged[@]}"; do
         printf '  - %s -> %s\n' "$target/$relative_path" "$(realpath "$target/$relative_path")" >&2
     done
@@ -109,8 +115,8 @@ for relative_path in "${conflicts[@]}"; do
     source_path="$target/$relative_path"
     backup_path="$backup_root/$relative_path"
     mkdir -p "$(dirname "$backup_path")"
-    if [[ -L "$source_path" && -f "$source_path" ]]; then
-        # Back up the contents: a moved relative link would dangle.
+    if from_agent_config "$source_path"; then
+        # Back up the contents: agent-config is about to drop the file.
         cp -- "$source_path" "$backup_path"
         rm -- "$source_path"
     else

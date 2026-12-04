@@ -30,8 +30,8 @@ configuration sets Zen as the default browser.
 ## T3 settings
 
 `make` links T3's `settings.json` and `client-settings.json`, so UI changes
-show up in git. A check rejects new top-level keys and secrets before they are
-committed; it runs in `make test`, in CI and as a pre-commit hook.
+show up in git. This repo is public, so GitHub secret scanning with push
+protection blocks pushes that contain a known secret format.
 
 T3 runs Gemini through its Antigravity provider. `binaryPath: agy` makes it use
 the `agy` CLI that setup installs with the other harnesses, instead of a runtime
