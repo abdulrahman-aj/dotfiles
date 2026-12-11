@@ -35,9 +35,11 @@ offer_t3_sandbox
 
 # Codex comes from npm because GitHub release downloads can crawl on some
 # routes. It skips mise's release-age hold so new Codex models show up on the
-# day they ship.
-mise use -g claude herdr npm:@openai/codex agy npm:hunkdiff opencode
-mise settings set minimum_release_age_excludes npm:@openai/codex
+# day they ship; @latest makes reruns upgrade instead of reusing an installed
+# version. --remove drops the old GitHub-backed entry on existing machines.
+mise use -g --remove codex claude herdr \
+    'npm:@openai/codex[minimum_release_age=0s]@latest' \
+    agy npm:hunkdiff opencode
 
 # Bash as the login shell runs ssh commands and scripts in bash;
 # ~/.bashrc starts fish in interactive terminals.
