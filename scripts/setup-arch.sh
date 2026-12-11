@@ -33,7 +33,11 @@ fi
 
 offer_t3_sandbox
 
-mise use -g claude herdr codex agy npm:hunkdiff opencode
+# Codex comes from npm because GitHub release downloads can crawl on some
+# routes. It skips mise's release-age hold so new Codex models show up on the
+# day they ship.
+mise use -g claude herdr npm:@openai/codex agy npm:hunkdiff opencode
+mise settings set minimum_release_age_excludes npm:@openai/codex
 
 # Bash as the login shell runs ssh commands and scripts in bash;
 # ~/.bashrc starts fish in interactive terminals.
