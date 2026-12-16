@@ -18,6 +18,9 @@ agents:
 	@test -e "$(AGENT_CONFIG_DIR)" || \
 		gh repo clone "$(AGENT_CONFIG_REPO)" "$(AGENT_CONFIG_DIR)"
 	$(MAKE) -C "$(AGENT_CONFIG_DIR)" install TARGET="$(TARGET_ABS)"
+ifeq ($(TARGET_ABS),$(abspath $(HOME)))
+	npm_config_prefix="$(HOME)/.local" $(MAKE) -C "$(AGENT_CONFIG_DIR)" setup
+endif
 
 stow:
 	@bash scripts/check-prereqs.sh
