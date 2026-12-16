@@ -15,7 +15,7 @@ and restore, unless told otherwise.
 
 ```bash
 make          # deploy everything (stow home/ + AI setup)
-make agents   # bootstrap and deploy the private agent-config repo
+make agents   # deploy agent-config and install its tools for the current home
 make check    # dry-run and report conflicts
 make test     # run deployment tests in isolated temporary homes
 make unstow   # remove all symlinks
@@ -44,8 +44,8 @@ installing packages or changing the login shell.
 
 Shared instructions, skills and OpenCode configuration belong in `~/agent-config`.
 Use `make agents` to install them or deploy new skills. See that repo's README
-for layout and deployment details. This repo installs the OpenCode binary;
-agent-config owns its configuration.
+for layout and deployment details. For the current home, `make agents` also runs
+agent-config's `make setup` to install the agent CLIs and ccusage.
 OpenCode agent profiles are retired; T3 selects providers and models.
 
 ## T3 settings
