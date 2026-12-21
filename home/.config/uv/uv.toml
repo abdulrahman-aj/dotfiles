@@ -1,2 +1,0 @@
-# NumPy wheels can't find libstdc++ on nixpkgs' Python, so use uv's own CPython.
-python-preference = "only-managed"
