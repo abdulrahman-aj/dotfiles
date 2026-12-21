@@ -55,7 +55,7 @@ test_conflict_backup
 mkdir -p "$test_root/bin"
 ln -s "$(command -v realpath)" "$test_root/bin/realpath"
 # No package tools are available: another target home must skip setup entirely.
-PATH="$test_root/bin" /bin/bash scripts/setup-arch.sh "$test_root/alternate-home"
+PATH="$test_root/bin" "$BASH" scripts/setup-arch.sh "$test_root/alternate-home"
 test_stow_round_trip
 
 echo "Deployment smoke test passed"
