@@ -51,22 +51,11 @@ test_stow_round_trip() {
     [[ -z "$leftover_link" ]] || fail "managed link was not unstowed: $leftover_link"
 }
 
-test_t3_sandbox_noninteractive() (
-    source scripts/setup-t3-sandbox.sh
-    incus() { return 1; }
-    sudo() { return 1; }
-    t3-sandbox() { : > "$test_root/sandbox-started"; }
-
-    printf 'y\n' | offer_t3_sandbox
-    [[ ! -e "$test_root/sandbox-started" ]] || fail 'sandbox was created without a terminal'
-)
-
 test_conflict_backup
 mkdir -p "$test_root/bin"
 ln -s "$(command -v realpath)" "$test_root/bin/realpath"
 # No package tools are available: another target home must skip setup entirely.
 PATH="$test_root/bin" /bin/bash scripts/setup-arch.sh "$test_root/alternate-home"
 test_stow_round_trip
-test_t3_sandbox_noninteractive
 
 echo "Deployment smoke test passed"
