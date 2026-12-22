@@ -27,16 +27,20 @@ On Arch, `make` also installs personal apps and Nix and sets Bash as the
 login shell; interactive terminals start Fish. Conflicting dotfiles are
 backed up under `~/.dotfiles-backups/`.
 
-On NixOS, `make` installs the apps in `nixos/flake.nix` without sudo, and Zen and
-Chrome from Flathub. The system must provide the desktop, JetBrainsMono Nerd Font,
-Git, curl, Flatpak, nix-ld, a flake in `/etc/nixos` and `~/.local/bin` on `PATH`.
-For Tailscale, add this to `/etc/nixos/configuration.nix` with your username:
+On NixOS, `make` installs the apps listed in `nixos/flake.nix` with Home Manager,
+without sudo. The system must provide the desktop, JetBrainsMono Nerd Font, Git, curl,
+nix-ld, a flake in `/etc/nixos` and `~/.local/bin` on `PATH`. What needs the system,
+such as Tailscale, is in `nixos/personal.nix`. To apply it:
 
-```nix
-services.tailscale = { enable = true; extraSetFlags = [ "--operator=<you>" ]; };
+```sh
+sudo install -C -m 644 --backup=numbered ~/dotfiles/nixos/personal.nix /etc/nixos/
+sudo nixos-rebuild switch
+sudo tailscale up --operator=$USER # once per machine
 ```
 
-Then run `sudo nixos-rebuild switch` and `sudo tailscale up --operator=$USER`.
+A different `personal.nix` already there is kept as `personal.nix.~1~`. If
+`/etc/nixos/configuration.nix` doesn't import that file yet, add
+`imports = [ ./personal.nix ];` after the first command.
 
 Desktop preferences target Niri and Dux Shell. Personal Niri settings live in
 `~/.config/niri/overrides.kdl`, which arch-niri-dux loads last. The managed MIME
@@ -47,10 +51,17 @@ configuration sets Zen as the default browser.
 Run `update` from any directory. It updates the system, apps, agents and mise tools,
 and lists the parts that failed. It expects this repo in `~/dotfiles`.
 
-On NixOS, edit `nixos/flake.nix` and run `update` to add or remove an app. To undo:
+On NixOS, the files in `nixos/` say what is installed. After an edit, `update` applies
+both. To apply one without updating everything:
 
-- **Apps:** `nix profile rollback` undoes the last step. T3 Code and the other tools
-  are separate steps.
+- **Apps:** `make -C ~/dotfiles bootstrap`
+- **System:** the first two commands above
+
+If an app fails to build, the installed ones stay as they are. Don't install a listed
+app with `nix profile` too: the next change then fails and hides every app until you run
+`nix profile remove <app>` and apply again. To undo the last change:
+
+- **Apps:** `home-manager switch --rollback`
 - **System:** `sudo nixos-rebuild switch --rollback`
 
 ## T3 settings

@@ -9,13 +9,13 @@ part() {
 }
 
 if command -v nixos-version >/dev/null; then
-    part 'System' sudo sh -c 'nix flake update --flake /etc/nixos && nixos-rebuild switch'
-    # Separate, so a failed or broken T3 Code release can't hold back the tools.
-    part 'Tools version' nix flake update nixpkgs --flake "path:$HOME/dotfiles/nixos"
-    part 'T3 Code version' nix flake update t3code --flake "path:$HOME/dotfiles/nixos"
-    part 'Tools' nix profile upgrade tools
-    part 'T3 Code' nix profile upgrade t3code
-    part 'Flatpaks' flatpak update --noninteractive
+    # Replaces personal.nix only where it exists, and keeps a copy of a version that differed.
+    part 'System' sudo sh -c '
+        { [ ! -e /etc/nixos/personal.nix ] ||
+            install -C -m 644 --backup=numbered "$1" /etc/nixos/; } &&
+        nix flake update --flake /etc/nixos && nixos-rebuild switch
+    ' sh ~/dotfiles/nixos/personal.nix
+    part 'Apps' env -C ~/dotfiles bash scripts/setup-nixos.sh ~ --recreate-lock-file --refresh
 else
     part 'System' sudo pacman -Syu --noconfirm
 fi

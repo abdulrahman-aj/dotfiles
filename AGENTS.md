@@ -34,9 +34,8 @@ installing packages or changing the login shell.
   `TARGET`, preserves unrelated existing configurations, and is safe to retry.
 - Arch app/tool setup uses Pacman with configured binary repositories, restricted
   to the real `$HOME`. Do not introduce AUR builds or require an AUR helper.
-- NixOS apps are listed in `nixos/flake.nix`, except the Flathub ones in
-  `scripts/setup-nixos.sh`. When adding a tool on Arch, add it there too. The
-  system itself provides only what the README lists.
+- NixOS apps are listed in `nixos/flake.nix`. When adding a tool on Arch, add it
+  there too. `nixos/personal.nix` is only for what needs the system.
 - All files in `home/` are stowed. OpenCode configuration belongs exclusively
   to agent-config.
 - The repo owns `mimeapps.list` and `xdg-terminals.list` (which sets terminal
