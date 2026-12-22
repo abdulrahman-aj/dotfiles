@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# A part that fails is listed at the end and doesn't stop the others.
+set -uo pipefail
+
+repo="$(realpath "$0")"
+repo="${repo%/home/.local/bin/update}"
+
+failed=()
+part() {
+    printf '\n== %s\n' "$1"
+    "${@:2}" || failed+=("$1")
+}
+
+# The system comes first because it's the only part that asks for a password.
+if command -v nixos-version >/dev/null; then
+    part 'System' sudo sh -c 'bash "$1" /etc/nixos && nixos-rebuild switch' sh "$repo/scripts/flake-update.sh"
+    part 'Tools' bash "$repo/scripts/nix-app.sh" tools
+    part 'T3 Code' bash "$repo/scripts/nix-app.sh" t3code
+else
+    part 'System' sudo pacman -Syu --noconfirm
+fi
+command -v flatpak >/dev/null && part 'Flatpaks' flatpak update --noninteractive
+part 'Agents' env npm_config_prefix="$HOME/.local" make -C ~/agent-config setup
+part 'mise tools' mise upgrade --global
+
+if ((${#failed[@]})); then
+    printf '\nFailed, see above:\n' >&2
+    printf '  - %s\n' "${failed[@]}" >&2
+    exit 1
+fi

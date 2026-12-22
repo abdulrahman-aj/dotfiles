@@ -1,0 +1,2 @@
+# On NixOS, mise would otherwise compile Node, Python and Ruby from source.
+settings.all_compile = false

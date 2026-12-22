@@ -1,1 +1,3 @@
 dank-zed-theme.json
+# Each machine resolves the newest versions itself. See "Update" in the README.
+nixos/*/flake.lock
