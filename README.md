@@ -34,13 +34,13 @@ such as Tailscale, is in `nixos/personal.nix`. To apply it:
 
 ```sh
 sudo install -C -m 644 --backup=numbered ~/dotfiles/nixos/personal.nix /etc/nixos/
+# First time: add ./personal.nix to the imports in /etc/nixos/configuration.nix if it
+# isn't there, and `git add` it if /etc/nixos is a Git repository.
 sudo nixos-rebuild switch
 sudo tailscale up --operator=$USER # once per machine
 ```
 
-A different `personal.nix` already there is kept as `personal.nix.~1~`. If
-`/etc/nixos/configuration.nix` doesn't import that file yet, add
-`imports = [ ./personal.nix ];` after the first command.
+A different `personal.nix` is kept as a numbered copy, such as `personal.nix.~1~`.
 
 Desktop preferences target Niri and Dux Shell. Personal Niri settings live in
 `~/.config/niri/overrides.kdl`, which arch-niri-dux loads last. The managed MIME

@@ -69,24 +69,31 @@ test_update_continues() {
     [[ "$output" == *Failed*System* ]] || fail 'update did not name the failed part'
 }
 
-test_failed_apply_keeps_lock() {
+test_lock_matches_installed_apps() {
     local home="$test_root/apply-home"
+    local lock="$home/nixos/flake.lock"
+    local apply=(env -C "$home" HOME="$home" PATH="$home/bin:$PATH"
+        bash "$repo/scripts/setup-nixos.sh" "$home")
 
     mkdir -p "$home/bin" "$home/nixos"
-    echo old > "$home/nixos/flake.lock"
+    echo old > "$lock"
     printf '#!%s\n' "$BASH" > "$home/bin/nixos-version"
-    # Like a release that doesn't build: Nix locks it, then fails.
-    printf '#!%s\ndir="${2#path:}"; echo new > "${dir%%%%#*}/flake.lock"; exit 1\n' "$BASH" > "$home/bin/nix"
+    # `nix flake update` locks a new version, and `nix run` installs it or fails.
+    printf '#!%s\n[[ $1 == run ]] && exit "${SWITCH:-0}"; echo new > "${4#path:}/flake.lock"\n' \
+        "$BASH" > "$home/bin/nix"
     chmod +x "$home/bin/"*
 
-    ! (cd "$home" && HOME="$home" PATH="$home/bin:$PATH" bash "$repo/scripts/setup-nixos.sh") \
-        || fail 'setup hid a failed switch'
-    [[ "$(<"$home/nixos/flake.lock")" == old ]] || fail 'the lock kept versions that failed to install'
+    "${apply[@]}" || fail 'applying the list failed'
+    [[ "$(<"$lock")" == old ]] || fail 'applying the list changed the versions'
+    ! SWITCH=1 "${apply[@]}" --update || fail 'setup hid a failed switch'
+    [[ "$(<"$lock")" == old ]] || fail 'the lock kept versions that failed to install'
+    "${apply[@]}" --update || fail 'updating the apps failed'
+    [[ "$(<"$lock")" == new ]] || fail 'the lock lost the versions that were installed'
 }
 
 test_conflict_backup
 test_update_continues
-test_failed_apply_keeps_lock
+test_lock_matches_installed_apps
 mkdir -p "$test_root/bin"
 ln -s "$(command -v realpath)" "$test_root/bin/realpath"
 printf '#!%s\n' "$BASH" > "$test_root/bin/nixos-version"

@@ -15,7 +15,7 @@ if command -v nixos-version >/dev/null; then
             install -C -m 644 --backup=numbered "$1" /etc/nixos/; } &&
         nix flake update --flake /etc/nixos && nixos-rebuild switch
     ' sh ~/dotfiles/nixos/personal.nix
-    part 'Apps' env -C ~/dotfiles bash scripts/setup-nixos.sh ~ --recreate-lock-file --refresh
+    part 'Apps' env -C ~/dotfiles bash scripts/setup-nixos.sh ~ --update
 else
     part 'System' sudo pacman -Syu --noconfirm
 fi

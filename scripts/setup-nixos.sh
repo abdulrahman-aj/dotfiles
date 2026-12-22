@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Options after the target go to Home Manager.
+# Installs the versions in nixos/flake.lock, or with --update after the target, the newest.
 set -euo pipefail
 
 command -v nixos-version >/dev/null || exit 0
@@ -7,8 +7,12 @@ target="$(realpath -m "${1:-$HOME}")"
 [[ "$target" == "$(realpath -m "$HOME")" ]] || exit 0
 
 # Works on a copy, so nixos/flake.lock only ever holds versions that installed.
-new="$(mktemp -d)"
-trap 'rm -rf "$new"' EXIT
+new="$PWD/nixos/.apply"
+rm -rf "$new"
+mkdir "$new"
 cp nixos/flake.* "$new"
-nix run "path:$new#home-manager" -- switch --impure --flake "path:$new#default" "${@:2}"
-cp "$new/flake.lock" nixos/
+if [[ "${2:-}" == --update ]]; then
+    nix flake update --flake "path:$new"
+fi
+nix run "path:$new#home-manager" -- switch --impure --flake "path:$new#default"
+mv "$new/flake.lock" nixos/
