@@ -6,16 +6,7 @@ command -v nixos-version >/dev/null || exit 0
 target="$(realpath -m "${1:-$HOME}")"
 [[ "$target" == "$(realpath -m "$HOME")" ]] || exit 0
 
-# Works on a copy, so nixos/flake.lock only ever holds versions that installed. Another
-# run waits here, because it would use the same copy.
-exec 9<nixos
-flock 9
-new="$PWD/nixos/.apply"
-rm -rf "$new"
-mkdir "$new"
-cp nixos/flake.* "$new"
 if [[ "${2:-}" == --update ]]; then
-    nix flake update --flake "path:$new"
+    nix flake update --flake "path:$PWD/nixos"
 fi
-nix run "path:$new#home-manager" -- switch --impure --flake "path:$new#default"
-mv "$new/flake.lock" nixos/
+nix run "path:$PWD/nixos#home-manager" -- switch --impure --flake "path:$PWD/nixos#default"

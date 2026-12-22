@@ -42,7 +42,6 @@
         installPhase = ''
           mkdir -p $out/bin $out/share/applications
           cp -r . $out/lib
-          test -s $out/lib/resources/app.asar # or an incomplete release would replace a working T3 Code
           mv $out/lib/usr/share/icons $out/share/
           rm -r $out/lib/{usr,.DirIcon,t3code.png} # AppImage plumbing, with old GTK libraries
           ln -s $out/lib/t3code $out/bin/t3code

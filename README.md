@@ -29,8 +29,8 @@ backed up under `~/.dotfiles-backups/`.
 
 On NixOS, `make` installs the apps listed in `nixos/flake.nix` with Home Manager,
 without sudo. The system must provide the desktop, JetBrainsMono Nerd Font, Git, curl,
-nix-ld, a flake in `/etc/nixos` and `~/.local/bin` on `PATH`. What needs the system,
-such as Tailscale, is in `nixos/personal.nix`. To apply it:
+nix-ld with the libraries Chrome needs, a flake in `/etc/nixos` and `~/.local/bin` on
+`PATH`. What needs the system, such as Tailscale, is in `nixos/personal.nix`. To apply it:
 
 ```sh
 sudo install -C -m 644 --backup=numbered ~/dotfiles/nixos/personal.nix /etc/nixos/
@@ -57,7 +57,8 @@ both. To apply one without updating everything:
 - **Apps:** `make -C ~/dotfiles bootstrap`
 - **System:** the `install` and `nixos-rebuild` commands above
 
-If an app fails to build, the installed ones stay as they are. To undo the last change:
+If an app fails to build, the installed ones stay; run `update` again later. To undo the
+last change:
 
 - **Apps:** `home-manager switch --rollback`
 - **System:** `sudo nixos-rebuild switch --rollback`
