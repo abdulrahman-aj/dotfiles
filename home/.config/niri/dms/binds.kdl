@@ -7,9 +7,8 @@ binds {
     Mod+Shift+B repeat=false hotkey-overlay-title="Open Browser" {
         spawn "dms" "ipc" "call" "defaultApp" "browser";
     }
-    // Arch has zen-browser from Pacman; NixOS has Zen from Flathub.
     Mod+Shift+Alt+B repeat=false hotkey-overlay-title="Private Browser" {
-        spawn-sh "if command -v zen-browser; then exec zen-browser --private-window; else exec flatpak run app.zen_browser.zen --private-window; fi";
+        spawn "zen-browser" "--private-window";
     }
     Mod+Shift+E repeat=false hotkey-overlay-title="Files" {
         spawn "dms" "ipc" "call" "defaultApp" "fileManager";

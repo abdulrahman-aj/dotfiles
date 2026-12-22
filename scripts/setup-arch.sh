@@ -27,6 +27,8 @@ elif [[ -t 0 ]]; then
     esac
 fi
 
+mise use -g herdr npm:hunkdiff
+
 # Bash as the login shell runs ssh commands and scripts in bash;
 # ~/.bashrc starts fish in interactive terminals.
 if [[ "$(getent passwd "$USER" | cut -d: -f7)" != /bin/bash ]]; then

@@ -4,46 +4,18 @@ Personal configuration managed with GNU Stow.
 
 ## Setup
 
-### 1. Clone
-
-This needs internet access and `gh`. On NixOS, run `nix-shell -p gh gnumake`
-first and use that shell for steps 1 and 3.
+Requires internet access, `make` and `gh`. On Arch, setup also requires `sudo`.
+On NixOS, run `nix-shell -p gh gnumake` first to get both.
+On other distributions, install mise, Node.js and npm first.
+On Arch, packages, including Chrome, Zen and T3 Code, are installed with Pacman
+from the configured binary repositories. Those repositories must provide these
+packages; setup does not fall back to AUR builds.
 
 ```sh
 gh auth login
 gh repo clone abdulrahman-aj/dotfiles ~/dotfiles
-```
-
-### 2. Prepare the system
-
-**Arch** needs `make` and `sudo`. The deploy step installs packages, including
-Chrome, Zen and T3 Code, with Pacman from the configured binary repositories.
-Those repositories must provide these packages; setup does not fall back to AUR
-builds.
-
-**NixOS** must provide the desktop, JetBrainsMono Nerd Font, Git, curl, Flatpak,
-nix-ld and `~/.local/bin` on `PATH`. Only Tailscale needs a line in
-`/etc/nixos/configuration.nix`, with your username so that you can run
-`tailscale` without sudo:
-
-```nix
-services.tailscale = { enable = true; extraSetFlags = [ "--operator=<you>" ]; };
-```
-
-Rebuild, then log in. The first login under sudo needs `--operator`, or it
-clears that setting.
-
-```sh
-sudo nixos-rebuild switch
-sudo tailscale up --operator=$USER
-```
-
-**Other distributions** need `make`, mise, Node.js and npm.
-
-### 3. Deploy
-
-```sh
-make -C ~/dotfiles
+cd ~/dotfiles
+make
 ```
 
 `make` links configuration, deploys
@@ -55,10 +27,16 @@ On Arch, `make` also installs personal apps and Nix and sets Bash as the
 login shell; interactive terminals start Fish. Conflicting dotfiles are
 backed up under `~/.dotfiles-backups/`.
 
-On NixOS, `make` also installs or updates your apps, without sudo: T3 Code, Zed,
-Fish, mise and the other tools from `nixos/`, and Zen and Chrome from Flathub. If
-one of these installs fails, for example without a network connection, `make`
-stops before it links any dotfiles.
+On NixOS, `make` installs the apps in `nixos/flake.nix` without sudo, and Zen and
+Chrome from Flathub. The system must provide the desktop, JetBrainsMono Nerd Font,
+Git, curl, Flatpak, nix-ld, flakes and `~/.local/bin` on `PATH`. For Tailscale, add
+this to `/etc/nixos/configuration.nix` with your username:
+
+```nix
+services.tailscale = { enable = true; extraSetFlags = [ "--operator=<you>" ]; };
+```
+
+Then run `sudo nixos-rebuild switch` and `sudo tailscale up --operator=$USER`.
 
 Desktop preferences target Niri and Dux Shell. Personal Niri settings live in
 `~/.config/niri/overrides.kdl`, which arch-niri-dux loads last. The managed MIME
@@ -66,25 +44,14 @@ configuration sets Zen as the default browser.
 
 ## Update
 
-```sh
-update
-```
+Run `update` from any directory. It updates the system, apps, agents and mise tools,
+and lists the parts that failed. It expects this repo in `~/dotfiles`.
 
-This updates the system, your apps, Flatpaks, mise tools and the agents, from
-any directory. It asks for your password once, at the start. A failed part
-doesn't stop the others and is listed at the end, but some of its packages may
-have been updated. Flatpak and mise only warn when they can't check for updates.
+On NixOS, edit `nixos/flake.nix` and run `update` to add or remove an app. To undo:
 
-On NixOS, the system part updates the flake in `/etc/nixos` and rebuilds. If the
-rebuild fails, that flake's lock stays ahead of the running system. The apps move
-to the newest nixos-unstable and T3 Code release, and if a build fails, the
-installed version stays. There are no versions to edit, and `flake.lock` stays out
-of Git because it would stop working once T3 Code publishes another release.
-
-- **Undo an app update:** `nix profile rollback` goes back one step. T3 Code and
-  the other tools are separate steps, which `nix profile history` lists.
-- **Undo a system update:** `sudo nixos-rebuild switch --rollback`.
-- **Add or remove an app:** edit `nixos/tools/flake.nix` and run `update`.
+- **Apps:** `nix profile rollback` undoes the last step. T3 Code and the other tools
+  are separate steps.
+- **System:** `sudo nixos-rebuild switch --rollback`
 
 ## T3 settings
 

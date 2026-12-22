@@ -51,84 +51,33 @@ test_stow_round_trip() {
     [[ -z "$leftover_link" ]] || fail "managed link was not unstowed: $leftover_link"
 }
 
-test_user_setup() {
-    local bin="$test_root/user-bin"
-    local home="$test_root/user-home"
-    local tool
-
-    mkdir -p "$bin" "$home"
-    ln -s "$(command -v realpath)" "$bin/realpath"
-    for tool in bash mise nixos-version; do
-        printf '#!%s\n: > "$HOME/%s-ran"\n' "$BASH" "$tool" > "$bin/$tool"
-        chmod +x "$bin/$tool"
-    done
-
-    HOME="$home" PATH="$bin" "$BASH" scripts/setup-user.sh "$test_root/alternate-home" \
-        || fail 'user setup failed for another home'
-    [[ ! -e "$home/mise-ran" ]] || fail 'deploying to another home installed tools'
-
-    # NixOS without Flatpak must stop before it installs anything.
-    ! HOME="$home" PATH="$bin" "$BASH" scripts/setup-user.sh "$home" 2>/dev/null \
-        || fail 'user setup passed on NixOS without Flatpak'
-    [[ ! -e "$home/bash-ran" ]] || fail 'apps were installed before the Flatpak check'
-
-    # Other systems don't need Flatpak.
-    rm "$bin/nixos-version"
-    HOME="$home" PATH="$bin" "$BASH" scripts/setup-user.sh "$home" \
-        || fail 'user setup needs Flatpak outside NixOS'
-    [[ -e "$home/mise-ran" ]] || fail 'user tools were not installed'
-}
-
-test_nix_app() {
-    # Stands in for Nix: $SOURCE is where "tools" was installed from, and $NOTE is
-    # what looking for new versions prints.
-    nix() {
-        case "$1 $2" in
-            'profile list') echo '{"elements":{"tools":{"active":true,'"$SOURCE"'}}}' ;;
-            'flake update') echo "$NOTE" ;;
-        esac
-    }
-    export -f nix
-    local -x NOTE='' SOURCE
-
-    for SOURCE in '"originalUrl":"path:/elsewhere/nixos/tools"' '"storePaths":["/nix/store/x-tools"]'; do
-        ! bash scripts/nix-app.sh tools &>/dev/null || fail "updating an app from $SOURCE passed"
-    done
-    SOURCE='"originalUrl":"path:'"$repo"'/nixos/tools","storePaths":["/nix/store/x-tools"]'
-    bash scripts/nix-app.sh tools >/dev/null || fail 'an installed app could not be updated'
-    NOTE='warning: unable to download; using cached version'
-    ! bash scripts/nix-app.sh tools >/dev/null || fail 'an update without a network passed'
-}
-
-test_update() {
+test_update_continues() {
     local bin="$test_root/update-bin"
     local home="$test_root/update-home"
-    local output tool
+    local output
 
-    mkdir -p "$bin" "$home/agent-config"
-    printf 'setup:\n\t@touch "$(HOME)/agents-ran"\n' > "$home/agent-config/Makefile"
-    # The system part fails. Nothing real may run, so these shadow the host's tools.
+    mkdir -p "$bin" "$home/dotfiles"
+    printf 'agents:\n\t@touch "$(HOME)/agents-ran"\n' > "$home/dotfiles/Makefile"
+    # Only these commands exist, so nothing real can run, and sudo fails.
+    ln -s "$(command -v bash)" "$(command -v sh)" "$(command -v make)" "$(command -v touch)" "$bin"
     printf '#!%s\nexit 1\n' "$BASH" > "$bin/sudo"
-    printf '#!%s\n' "$BASH" > "$bin/mise"
-    chmod +x "$bin"/*
-    for tool in bash env make realpath sh touch; do
-        ln -s "$(command -v "$tool")" "$bin/$tool"
-    done
+    chmod +x "$bin/sudo"
 
-    ! output="$(HOME="$home" PATH="$bin" "$BASH" home/.local/bin/update 2>&1)" \
+    ! output="$(HOME="$home" PATH="$bin" bash home/.local/bin/update 2>&1)" \
         || fail 'update hid a failed part'
-    [[ -e "$home/agents-ran" ]] || fail 'a failed part stopped the agents update'
+    [[ -e "$home/agents-ran" ]] || fail 'a failed part stopped the ones after it'
     [[ "$output" == *Failed*System* ]] || fail 'update did not name the failed part'
 }
 
 test_conflict_backup
-test_user_setup
-test_nix_app
-test_update
+test_update_continues
 mkdir -p "$test_root/bin"
 ln -s "$(command -v realpath)" "$test_root/bin/realpath"
+printf '#!%s\n' "$BASH" > "$test_root/bin/nixos-version"
+chmod +x "$test_root/bin/nixos-version"
 # No package tools are available: another target home must skip setup entirely.
 PATH="$test_root/bin" "$BASH" scripts/setup-arch.sh "$test_root/alternate-home"
+PATH="$test_root/bin" "$BASH" scripts/setup-nixos.sh "$test_root/alternate-home"
 test_stow_round_trip
 
 echo "Deployment smoke test passed"

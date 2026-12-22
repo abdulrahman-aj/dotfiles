@@ -1,3 +1,3 @@
 dank-zed-theme.json
-# Each machine resolves the newest versions itself. See "Update" in the README.
-nixos/*/flake.lock
+# A committed lock stops working when T3 Code publishes its next release.
+nixos/flake.lock
