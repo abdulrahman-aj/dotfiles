@@ -55,11 +55,9 @@ On NixOS, the files in `nixos/` say what is installed. After an edit, `update` a
 both. To apply one without updating everything:
 
 - **Apps:** `make -C ~/dotfiles bootstrap`
-- **System:** the first two commands above
+- **System:** the `install` and `nixos-rebuild` commands above
 
-If an app fails to build, the installed ones stay as they are. Don't install a listed
-app with `nix profile` too: the next change then fails and hides every app until you run
-`nix profile remove <app>` and apply again. To undo the last change:
+If an app fails to build, the installed ones stay as they are. To undo the last change:
 
 - **Apps:** `home-manager switch --rollback`
 - **System:** `sudo nixos-rebuild switch --rollback`
