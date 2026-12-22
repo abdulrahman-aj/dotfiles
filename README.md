@@ -29,8 +29,8 @@ backed up under `~/.dotfiles-backups/`.
 
 On NixOS, `make` installs the apps in `nixos/flake.nix` without sudo, and Zen and
 Chrome from Flathub. The system must provide the desktop, JetBrainsMono Nerd Font,
-Git, curl, Flatpak, nix-ld, flakes and `~/.local/bin` on `PATH`. For Tailscale, add
-this to `/etc/nixos/configuration.nix` with your username:
+Git, curl, Flatpak, nix-ld, a flake in `/etc/nixos` and `~/.local/bin` on `PATH`.
+For Tailscale, add this to `/etc/nixos/configuration.nix` with your username:
 
 ```nix
 services.tailscale = { enable = true; extraSetFlags = [ "--operator=<you>" ]; };

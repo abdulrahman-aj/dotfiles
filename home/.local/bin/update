@@ -10,7 +10,9 @@ part() {
 
 if command -v nixos-version >/dev/null; then
     part 'System' sudo sh -c 'nix flake update --flake /etc/nixos && nixos-rebuild switch'
-    part 'App versions' nix flake update --flake "path:$HOME/dotfiles/nixos"
+    # Separate, so a failed or broken T3 Code release can't hold back the tools.
+    part 'Tools version' nix flake update nixpkgs --flake "path:$HOME/dotfiles/nixos"
+    part 'T3 Code version' nix flake update t3code --flake "path:$HOME/dotfiles/nixos"
     part 'Tools' nix profile upgrade tools
     part 'T3 Code' nix profile upgrade t3code
     part 'Flatpaks' flatpak update --noninteractive
