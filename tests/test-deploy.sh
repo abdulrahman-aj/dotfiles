@@ -51,7 +51,36 @@ test_stow_round_trip() {
     [[ -z "$leftover_link" ]] || fail "managed link was not unstowed: $leftover_link"
 }
 
+test_user_setup() {
+    local bin="$test_root/user-bin"
+    local home="$test_root/user-home"
+    local tool
+
+    mkdir -p "$bin" "$home"
+    ln -s "$(command -v realpath)" "$bin/realpath"
+    for tool in mise nixos-version; do
+        printf '#!%s\n: > "$HOME/%s-ran"\n' "$BASH" "$tool" > "$bin/$tool"
+        chmod +x "$bin/$tool"
+    done
+
+    HOME="$home" PATH="$bin" "$BASH" scripts/setup-user.sh "$test_root/alternate-home" \
+        || fail 'user setup failed for another home'
+    [[ ! -e "$home/mise-ran" ]] || fail 'deploying to another home installed tools'
+
+    # NixOS without Flatpak must stop before it installs anything.
+    ! HOME="$home" PATH="$bin" "$BASH" scripts/setup-user.sh "$home" 2>/dev/null \
+        || fail 'user setup passed on NixOS without Flatpak'
+    [[ ! -e "$home/mise-ran" ]] || fail 'tools were installed before the Flatpak check'
+
+    # Other systems don't need Flatpak.
+    rm "$bin/nixos-version"
+    HOME="$home" PATH="$bin" "$BASH" scripts/setup-user.sh "$home" \
+        || fail 'user setup needs Flatpak outside NixOS'
+    [[ -e "$home/mise-ran" ]] || fail 'user tools were not installed'
+}
+
 test_conflict_backup
+test_user_setup
 mkdir -p "$test_root/bin"
 ln -s "$(command -v realpath)" "$test_root/bin/realpath"
 # No package tools are available: another target home must skip setup entirely.

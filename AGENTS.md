@@ -34,6 +34,10 @@ installing packages or changing the login shell.
   `TARGET`, preserves unrelated existing configurations, and is safe to retry.
 - Arch app/tool setup uses Pacman with configured binary repositories, restricted
   to the real `$HOME`. Do not introduce AUR builds or require an AUR helper.
+- `nixos/personal.nix` holds the system-level tools on NixOS, and hosts import a
+  copy of it. `scripts/setup-user.sh` installs user-level tools on every system.
+  It runs before Stow, so if one of its installs fails, nothing is linked. When
+  adding a tool on Arch, add it for NixOS too.
 - All files in `home/` are stowed. OpenCode configuration belongs exclusively
   to agent-config.
 - The repo owns `mimeapps.list` and `xdg-terminals.list` (which sets terminal
