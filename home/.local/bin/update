@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# A part that fails is listed at the end and doesn't stop the others.
+set -uo pipefail
+
+failed=()
+part() {
+    printf '\n== %s\n' "$1"
+    "${@:2}" || failed+=("$1")
+}
+
+if command -v nixos-version >/dev/null; then
+    # Replaces personal.nix only where it exists, and keeps a copy of a version that differed.
+    part 'System' sudo sh -c '
+        { [ ! -e /etc/nixos/personal.nix ] ||
+            install -C -m 644 --backup=numbered "$1" /etc/nixos/; } &&
+        nix flake update --flake /etc/nixos && nixos-rebuild switch
+    ' sh ~/dotfiles/nixos/personal.nix
+    part 'Apps' env -C ~/dotfiles bash scripts/setup-nixos.sh ~ --update
+else
+    part 'System' sudo pacman -Syu --noconfirm
+fi
+part 'Agents' make -C ~/dotfiles agents
+part 'mise tools' mise upgrade --global
+
+if ((${#failed[@]})); then
+    printf '\nFailed, see above:\n' >&2
+    printf '  - %s\n' "${failed[@]}" >&2
+    exit 1
+fi

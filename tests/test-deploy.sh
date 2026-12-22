@@ -51,11 +51,33 @@ test_stow_round_trip() {
     [[ -z "$leftover_link" ]] || fail "managed link was not unstowed: $leftover_link"
 }
 
+test_update_continues() {
+    local bin="$test_root/update-bin"
+    local home="$test_root/update-home"
+    local output
+
+    mkdir -p "$bin" "$home/dotfiles"
+    printf 'agents:\n\t@touch "$(HOME)/agents-ran"\n' > "$home/dotfiles/Makefile"
+    # Only these commands exist, so nothing real can run, and sudo fails.
+    ln -s "$(command -v bash)" "$(command -v sh)" "$(command -v make)" "$(command -v touch)" "$bin"
+    printf '#!%s\nexit 1\n' "$BASH" > "$bin/sudo"
+    chmod +x "$bin/sudo"
+
+    ! output="$(HOME="$home" PATH="$bin" bash home/.local/bin/update 2>&1)" \
+        || fail 'update hid a failed part'
+    [[ -e "$home/agents-ran" ]] || fail 'a failed part stopped the ones after it'
+    [[ "$output" == *Failed*System* ]] || fail 'update did not name the failed part'
+}
+
 test_conflict_backup
+test_update_continues
 mkdir -p "$test_root/bin"
 ln -s "$(command -v realpath)" "$test_root/bin/realpath"
+printf '#!%s\n' "$BASH" > "$test_root/bin/nixos-version"
+chmod +x "$test_root/bin/nixos-version"
 # No package tools are available: another target home must skip setup entirely.
 PATH="$test_root/bin" "$BASH" scripts/setup-arch.sh "$test_root/alternate-home"
+PATH="$test_root/bin" "$BASH" scripts/setup-nixos.sh "$test_root/alternate-home"
 test_stow_round_trip
 
 echo "Deployment smoke test passed"

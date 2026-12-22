@@ -13,6 +13,7 @@ all: bootstrap stow agents fisher
 
 bootstrap:
 	@bash scripts/setup-arch.sh "$(TARGET_ABS)"
+	@bash scripts/setup-nixos.sh "$(TARGET_ABS)"
 
 agents:
 	@test -e "$(AGENT_CONFIG_DIR)" || \

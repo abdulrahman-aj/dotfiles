@@ -5,9 +5,10 @@ Personal configuration managed with GNU Stow.
 ## Setup
 
 Requires internet access, `make` and `gh`. On Arch, setup also requires `sudo`.
+On NixOS, run `nix-shell -p gh gnumake` first to get both.
 On other distributions, install mise, Node.js and npm first.
-Packages, including Chrome, Zen and T3 Code, are installed with Pacman from
-the configured binary repositories. Those repositories must provide these
+On Arch, packages, including Chrome, Zen and T3 Code, are installed with Pacman
+from the configured binary repositories. Those repositories must provide these
 packages; setup does not fall back to AUR builds.
 
 ```sh
@@ -26,9 +27,41 @@ On Arch, `make` also installs personal apps and Nix and sets Bash as the
 login shell; interactive terminals start Fish. Conflicting dotfiles are
 backed up under `~/.dotfiles-backups/`.
 
+On NixOS, `make` installs the apps listed in `nixos/flake.nix` with Home Manager,
+without sudo. The system must provide the desktop, JetBrainsMono Nerd Font, Git, curl,
+nix-ld with the libraries Chrome needs, a flake in `/etc/nixos` and `~/.local/bin` on
+`PATH`. What needs the system, such as Tailscale, is in `nixos/personal.nix`. To apply it:
+
+```sh
+sudo install -C -m 644 --backup=numbered ~/dotfiles/nixos/personal.nix /etc/nixos/
+# First time: add ./personal.nix to the imports in /etc/nixos/configuration.nix if it
+# isn't there, and `git add` it if /etc/nixos is a Git repository.
+sudo nixos-rebuild switch
+sudo tailscale up --operator=$USER # once per machine
+```
+
+A different `personal.nix` is kept as a numbered copy, such as `personal.nix.~1~`.
+
 Desktop preferences target Niri and Dux Shell. Personal Niri settings live in
 `~/.config/niri/overrides.kdl`, which arch-niri-dux loads last. The managed MIME
 configuration sets Zen as the default browser.
+
+## Update
+
+Run `update` from any directory. It updates the system, apps, agents and mise tools,
+and lists the parts that failed. It expects this repo in `~/dotfiles`.
+
+On NixOS, the files in `nixos/` say what is installed. After an edit, `update` applies
+both. To apply one without updating everything:
+
+- **Apps:** `make -C ~/dotfiles bootstrap`
+- **System:** the `install` and `nixos-rebuild` commands above
+
+If an app fails to build, the installed ones stay; run `update` again later. To undo the
+last change:
+
+- **Apps:** `home-manager switch --rollback`
+- **System:** `sudo nixos-rebuild switch --rollback`
 
 ## T3 settings
 

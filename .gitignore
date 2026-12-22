@@ -1,1 +1,3 @@
 dank-zed-theme.json
+# A committed lock stops working when T3 Code publishes its next release.
+nixos/flake.lock
