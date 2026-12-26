@@ -7,6 +7,11 @@
 # hook that `mise activate` needs, so one-shots and scripts find them too.
 PATH=$HOME/.local/share/mise/shims:$PATH
 
+# Commands over Tailscale SSH inherit tailscaled's protection from the kernel's
+# out-of-memory killer (-900), so a runaway one takes the desktop down first.
+# Raising the value needs no root. Elsewhere it isn't negative, and stays.
+[[ $(</proc/self/oom_score_adj) == -* ]] && echo 0 >/proc/$$/oom_score_adj
+
 [[ $- != *i* ]] && return
 
 # Hand over only a plain interactive shell on a terminal: not `bash -ic cmd`,
