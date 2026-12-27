@@ -35,7 +35,7 @@ installing packages or changing the login shell.
 - Arch app/tool setup uses Pacman with configured binary repositories, restricted
   to the real `$HOME`. Do not introduce AUR builds or require an AUR helper.
 - NixOS apps are listed in `nixos/flake.nix`. When adding a tool on Arch, add it
-  there too. `nixos/personal.nix` is only for what needs the system.
+  there too. System settings belong in `/etc/nixos`, which this repo never writes.
 - All files in `home/` are stowed. OpenCode configuration belongs exclusively
   to agent-config.
 - The repo owns `mimeapps.list` and `xdg-terminals.list` (which sets terminal
