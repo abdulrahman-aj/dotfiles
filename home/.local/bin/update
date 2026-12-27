@@ -9,7 +9,8 @@ part() {
 }
 
 if command -v nixos-version >/dev/null; then
-    part 'System' sudo sh -c 'nix flake update --flake /etc/nixos && nixos-rebuild switch'
+    # NuxOS's own command, because it doesn't reinstall a version that `nuxos rollback` left.
+    part 'System' nuxos update
     part 'Apps' env -C ~/dotfiles bash scripts/setup-nixos.sh ~ --update
 else
     part 'System' sudo pacman -Syu --noconfirm

@@ -43,7 +43,8 @@ configuration sets Zen as the default browser.
 ## Update
 
 Run `update` from any directory. It updates the system, apps, agents and mise tools,
-and lists the parts that failed. It expects this repo in `~/dotfiles`.
+and lists the parts that failed. It expects this repo in `~/dotfiles`, and on NixOS the
+`nuxos` command of [NuxOS](https://github.com/abdulrahman-aj/nuxos).
 
 On NixOS, `nixos/flake.nix` lists the apps. After an edit, `update` applies it. To apply
 it without updating everything, run `make -C ~/dotfiles bootstrap`.
@@ -52,7 +53,7 @@ If an app fails to build, the installed ones stay; run `update` again later. To 
 last change:
 
 - **Apps:** `home-manager switch --rollback`
-- **System:** `sudo nixos-rebuild switch --rollback`
+- **System:** `nuxos rollback`, then restart
 
 ## T3 settings
 
