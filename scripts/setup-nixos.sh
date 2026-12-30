@@ -39,7 +39,7 @@ if [[ ${2:-} == --agents ]]; then
     log=$(mktemp)
     trap 'rm -f "$log"' EXIT
     echo "Installing agents alongside apps. Follow agent progress in $log"
-    nix shell --no-write-lock-file path:./nixos#{mise,nodejs,stow} -c make agents >"$log" 2>&1 &
+    nix shell --no-eval-cache --no-write-lock-file path:./nixos#{mise,nodejs,stow} -c make agents >"$log" 2>&1 &
     agents=$!
 fi
 status=0
