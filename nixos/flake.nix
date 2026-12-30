@@ -71,6 +71,9 @@
           home.extraDependencies = [ inputs.t3code ];
         } ];
       };
-      packages.x86_64-linux.home-manager = inputs.home-manager.packages.x86_64-linux.home-manager;
+      packages.x86_64-linux = {
+        inherit (pkgs) gh gnumake;
+        inherit (inputs.home-manager.packages.x86_64-linux) home-manager;
+      };
     };
 }

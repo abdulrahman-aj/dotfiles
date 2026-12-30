@@ -73,6 +73,34 @@ test_update_continues() {
     [[ "$output" == *Failed*System* ]] || fail 'update did not name the failed part'
 }
 
+test_install() (
+    export HOME="$test_root/install" USER=tester
+    local bin="$HOME/bin"
+    mkdir -p "$bin" "$HOME/dotfiles"
+    ln -s "$(command -v bash)" "$(command -v sh)" "$(command -v git)" "$(command -v make)" \
+        "$(command -v realpath)" "$(command -v touch)" "$(command -v script)" "$bin"
+    ln -s "$BASH" "$bin/nixos-version"
+    printf '#!%s\ntouch "$HOME/login"\n' "$BASH" > "$bin/nuxos"
+    printf '#!%s\n[[ $2 == status ]] && exit 1\ntouch "$HOME/login"\n' "$BASH" > "$bin/gh"
+    printf '#!%s\nif [[ $1 == shell ]]; then exec make; fi\ntouch "$HOME/apps"\n' "$BASH" > "$bin/nix"
+    chmod +x "$bin"/{nuxos,gh,nix}
+    export PATH="$bin" SHELL="$BASH"
+
+    printf 'all:\n\t@touch ran\n' > "$HOME/dotfiles/Makefile"
+    ! bash install.sh 2>/dev/null || fail 'installer accepted an unrelated directory'
+    [[ ! -e "$HOME/dotfiles/ran" ]] || fail 'installer ran an unrelated Makefile'
+    git init -q "$HOME/dotfiles"
+    git -C "$HOME/dotfiles" remote add origin https://github.com/abdulrahman-aj/dotfiles.git
+    bash install.sh
+    [[ -e "$HOME/dotfiles/ran" ]] || fail 'installer did not use the local Makefile'
+
+    # Keep stdin a terminal. The third answer must still be there after both questions.
+    printf 'n\nn\ndone\n' | script -qec 'bash scripts/setup-nixos.sh && read -r rest && test "$rest" = done' /dev/null \
+        || fail 'declining setup did not leave the terminal ready'
+    [[ -e "$HOME/apps" && ! -e "$HOME/login" ]] || fail 'declining sign-in did not continue to apps'
+)
+
+test_install
 test_conflict_backup
 test_update_continues
 mkdir -p "$test_root/bin"

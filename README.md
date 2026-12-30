@@ -4,20 +4,27 @@ Personal configuration managed with GNU Stow.
 
 ## Setup
 
-Requires internet access, `make` and `gh`. On Arch, setup also requires `sudo`.
-On NixOS, run `nix-shell -p gh gnumake` first to get both.
-On other distributions, install mise, Node.js, npm and the tools listed in
-`scripts/check-prereqs.sh` first.
-On Arch, packages, including Chrome, Zen and T3 Code, are installed with Pacman
-from the configured binary repositories. Those repositories must provide these
-packages; setup does not fall back to AUR builds.
+On NuxOS or Arch, run this in a terminal:
 
 ```sh
-gh auth login
-gh repo clone abdulrahman-aj/dotfiles ~/dotfiles
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/abdulrahman-aj/dotfiles/main/install.sh)"
+```
+
+This reuses an existing checkout in `~/dotfiles` without pulling. GitHub
+sign-in is optional. Sign in to push over HTTPS.
+
+To set up manually, install Git, Make and GitHub CLI (on NixOS,
+`nix-shell -p git gnumake gh`), then run:
+
+```sh
+git clone https://github.com/abdulrahman-aj/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 make
 ```
+
+Arch needs sudo and binary repositories that provide Chrome, Zen and T3 Code.
+On distributions other than Arch and NixOS, first install mise, Node.js, npm
+and the tools listed in `scripts/check-prereqs.sh`.
 
 `make` links configuration, deploys
 [agent-config](https://github.com/abdulrahman-aj/agent-config), and sets up Fish.
