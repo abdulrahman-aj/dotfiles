@@ -32,9 +32,13 @@ On NixOS, `make` installs the apps listed in `nixos/flake.nix` with Home Manager
 without sudo. The system must provide the desktop, JetBrainsMono Nerd Font, Git, curl,
 nix-ld with the libraries Chrome needs and `~/.local/bin` on `PATH`.
 
-Settings that need the system stay in `/etc/nixos`, outside this repo. For Tailscale,
-set `services.tailscale.enable = true;` there and run `sudo nixos-rebuild switch`. Then
-run `sudo tailscale up --operator=$USER` once.
+On NuxOS, `make` offers to set up Tailscale before installing apps unless you're
+already connected. This step uses sudo. If the service is missing,
+`nuxos enable tailscale` shows the change and asks you to confirm it. Answer `y`,
+then follow the sign-in link. You can skip this and run `make` again later.
+
+On other NixOS systems, set `services.tailscale.enable = true;` in `/etc/nixos`
+and run `sudo nixos-rebuild switch`, then `sudo tailscale up --operator=$USER`.
 
 Desktop preferences target Niri and Dux Shell. Personal Niri settings live in
 `~/.config/niri/overrides.kdl`, which arch-niri-dux loads last. The managed MIME
