@@ -27,7 +27,7 @@ fi
 
 sudo pacman -S --needed --noconfirm \
     alacritty neovim python fish stow git make curl git-delta \
-    starship zoxide eza fzf fd bat tldr lazygit jq ttf-jetbrains-mono-nerd zed mise \
+    starship zoxide eza fzf fd bat btop tldr lazygit jq ttf-jetbrains-mono-nerd zed mise \
     nodejs npm nix worktrunk dosfstools ntfs-3g usb_modeswitch \
     google-chrome zen-browser-bin t3code-bin
 sudo systemctl enable --now nix-daemon.service nix-daemon.socket
