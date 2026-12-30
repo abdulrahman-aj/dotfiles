@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo=abdulrahman-aj/dotfiles
 if command -v nuxos >/dev/null; then
-    run=(nix shell path:./nixos#gnumake path:./nixos#gh -c make)
+    run=(nix shell path:./nixos#gnumake -c make)
 elif [[ -f /etc/arch-release ]]; then
     sudo pacman -Syu --needed --noconfirm git make
     run=(make)
