@@ -73,6 +73,57 @@ test_update_continues() {
     [[ "$output" == *Failed*System* ]] || fail 'update did not name the failed part'
 }
 
+test_update_pulls() (
+    export HOME="$test_root/pull" GIT_CONFIG_NOSYSTEM=1
+    export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.org
+    export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.org
+    local upstream="$test_root/upstream" dots="$HOME/dotfiles" output before
+    mkdir -p "$HOME/bin" "$upstream/home/old" "$upstream/home/.local/bin"
+    export PATH="$HOME/bin:$PATH"
+    for cmd in sudo mise nixos-version nuxos nix; do
+        ln -s "$(type -P true)" "$HOME/bin/$cmd"
+    done
+    cp -r Makefile scripts "$upstream"
+    cp home/.local/bin/update "$upstream/home/.local/bin/"
+    touch "$upstream/home/old/move" "$upstream/home/old/remove" "$upstream/home/settings"
+    git init -qb main "$upstream"
+    git -C "$upstream" add .
+    git -C "$upstream" commit -qm initial
+    git clone -q "$upstream" "$dots"
+    git init -qb main "$test_root/agents-upstream"
+    printf 'install setup:\n\t@true\n' > "$test_root/agents-upstream/Makefile"
+    git -C "$test_root/agents-upstream" add .
+    git -C "$test_root/agents-upstream" commit -qm initial
+    git clone -q "$test_root/agents-upstream" "$HOME/agent-config"
+    make -s -C "$dots" stow >/dev/null
+
+    printf 'local\n' > "$HOME/settings"
+    cp "$HOME/settings" "$test_root/local"
+    mv "$upstream/home/old/move" "$upstream/home/moved"
+    rm "$upstream/home/old/remove"
+    touch "$upstream/home/new"
+    echo 'touch "$HOME/new-update"' >> "$upstream/home/.local/bin/update"
+    git -C "$upstream" add -A
+    git -C "$upstream" commit -qm links
+    bash "$HOME/.local/bin/update"
+    cmp "$test_root/local" "$HOME/settings" || fail 'update lost a harmless edit'
+    [[ -e "$HOME/new-update" ]] || fail 'update kept running the old script'
+    [[ "$HOME/new" -ef "$dots/home/new" && "$HOME/moved" -ef "$dots/home/moved" ]] || fail 'missing new links'
+    [[ ! -L "$HOME/old/move" && ! -L "$HOME/old/remove" ]] || fail 'stale links after update'
+
+    before=$(git -C "$dots" rev-parse HEAD)
+    echo remote > "$upstream/home/settings"
+    git -C "$upstream" commit -qam clash
+    printf 'install setup:\n\t@touch "$(HOME)/agents-updated"\n' > "$test_root/agents-upstream/Makefile"
+    git -C "$test_root/agents-upstream" commit -qam change
+    git -C "$dots" config merge.autoStash true
+    ! output=$(bash "$HOME/.local/bin/update" 2>&1) || fail 'update hid a conflict'
+    [[ $output == *Failed*dotfiles* && $(git -C "$dots" rev-parse HEAD) == "$before" ]] || fail 'clash advanced dotfiles'
+    cmp "$test_root/local" "$HOME/settings" || fail 'update lost a conflicting edit'
+    [[ -e "$HOME/agents-updated" ]] || fail 'failed dotfiles pull stopped agent-config'
+)
+
+test_update_pulls
 test_conflict_backup
 test_update_continues
 mkdir -p "$test_root/bin"

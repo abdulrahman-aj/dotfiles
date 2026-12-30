@@ -50,9 +50,12 @@ configuration sets Zen as the default browser.
 
 ## Update
 
-On Arch or NixOS, run `update` from any directory. It updates the system, apps,
-agents and mise tools, and lists the parts that failed. It expects this repo
-in `~/dotfiles`. On NixOS without
+On Arch or NixOS, run `update` from any directory. It first fast-forwards `main`
+in `~/dotfiles` and `~/agent-config` and refreshes links. It skips other branches
+and keeps local edits, reporting a failure if they conflict.
+
+It then updates the system, apps, agents and mise tools, and lists the parts
+that failed. On NixOS without
 [NuxOS](https://github.com/abdulrahman-aj/nuxos), it leaves the system to you.
 
 On NixOS, `nixos/flake.nix` lists the apps. After an edit, `update` applies it. To apply
