@@ -39,7 +39,7 @@ without sudo. The system must provide the desktop, JetBrainsMono Nerd Font, Git,
 nix-ld with the libraries Chrome needs and `~/.local/bin` on `PATH`.
 
 On NuxOS, before downloading apps, `nuxos edit` applies `nixos/personal.nix` only if
-`/etc/nixos/personal.nix` still matches the installer template. This asks for
+`/etc/nixos/personal.nix` has no settings (comments are replaced). This asks for
 sudo and disables HTTP/2 so Nix can download over several connections.
 `make` installs apps and agents together. If either fails, fix the reported
 error and rerun `make`.
