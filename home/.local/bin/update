@@ -10,7 +10,12 @@ part() {
 
 if command -v nixos-version >/dev/null; then
     # NuxOS's own command, because it doesn't reinstall a version that `nuxos rollback` left.
-    part 'System' nuxos update
+    # How another NixOS gets updated is up to its owner.
+    if command -v nuxos >/dev/null; then
+        part 'System' nuxos update
+    else
+        printf '\n== System\nNot NuxOS, so update the system your usual way.\n'
+    fi
     part 'Apps' env -C ~/dotfiles bash scripts/setup-nixos.sh ~ --update
 else
     part 'System' sudo pacman -Syu --noconfirm
