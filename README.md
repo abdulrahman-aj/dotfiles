@@ -30,17 +30,11 @@ backed up under `~/.dotfiles-backups/`.
 On NixOS, `make` installs the apps listed in `nixos/flake.nix` with Home Manager,
 without sudo. The system must provide the desktop, JetBrainsMono Nerd Font, Git, curl,
 nix-ld with the libraries Chrome needs, a flake in `/etc/nixos` and `~/.local/bin` on
-`PATH`. What needs the system, such as Tailscale, is in `nixos/personal.nix`. To apply it:
+`PATH`.
 
-```sh
-sudo install -C -m 644 --backup=numbered ~/dotfiles/nixos/personal.nix /etc/nixos/
-# First time: add ./personal.nix to the imports in /etc/nixos/configuration.nix if it
-# isn't there, and `git add` it if /etc/nixos is a Git repository.
-sudo nixos-rebuild switch
-sudo tailscale up --operator=$USER # once per machine
-```
-
-A different `personal.nix` is kept as a numbered copy, such as `personal.nix.~1~`.
+Settings that need the system stay in `/etc/nixos`, outside this repo. For Tailscale,
+set `services.tailscale.enable = true;` there and run `sudo nixos-rebuild switch`. Then
+run `sudo tailscale up --operator=$USER` once.
 
 Desktop preferences target Niri and Dux Shell. Personal Niri settings live in
 `~/.config/niri/overrides.kdl`, which arch-niri-dux loads last. The managed MIME
@@ -49,19 +43,17 @@ configuration sets Zen as the default browser.
 ## Update
 
 Run `update` from any directory. It updates the system, apps, agents and mise tools,
-and lists the parts that failed. It expects this repo in `~/dotfiles`.
+and lists the parts that failed. It expects this repo in `~/dotfiles`. On NixOS without
+[NuxOS](https://github.com/abdulrahman-aj/nuxos), it leaves the system to you.
 
-On NixOS, the files in `nixos/` say what is installed. After an edit, `update` applies
-both. To apply one without updating everything:
-
-- **Apps:** `make -C ~/dotfiles bootstrap`
-- **System:** the `install` and `nixos-rebuild` commands above
+On NixOS, `nixos/flake.nix` lists the apps. After an edit, `update` applies it. To apply
+it without updating everything, run `make -C ~/dotfiles bootstrap`.
 
 If an app fails to build, the installed ones stay; run `update` again later. To undo the
 last change:
 
 - **Apps:** `home-manager switch --rollback`
-- **System:** `sudo nixos-rebuild switch --rollback`
+- **System, on NuxOS:** `nuxos rollback`, then restart
 
 ## T3 settings
 

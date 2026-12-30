@@ -9,12 +9,13 @@ part() {
 }
 
 if command -v nixos-version >/dev/null; then
-    # Replaces personal.nix only where it exists, and keeps a copy of a version that differed.
-    part 'System' sudo sh -c '
-        { [ ! -e /etc/nixos/personal.nix ] ||
-            install -C -m 644 --backup=numbered "$1" /etc/nixos/; } &&
-        nix flake update --flake /etc/nixos && nixos-rebuild switch
-    ' sh ~/dotfiles/nixos/personal.nix
+    # NuxOS's own command, because it doesn't reinstall a version that `nuxos rollback` left.
+    # How another NixOS gets updated is up to its owner.
+    if command -v nuxos >/dev/null; then
+        part 'System' nuxos update
+    else
+        printf '\n== System\nNot NuxOS, so update the system your usual way.\n'
+    fi
     part 'Apps' env -C ~/dotfiles bash scripts/setup-nixos.sh ~ --update
 else
     part 'System' sudo pacman -Syu --noconfirm
