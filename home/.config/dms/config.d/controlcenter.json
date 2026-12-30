@@ -1,4 +1,5 @@
 {
+  "controlCenterColumns": 8,
   "controlCenterWidgets": [
     {
       "id": "user",
