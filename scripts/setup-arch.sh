@@ -5,12 +5,8 @@ set -euo pipefail
 target="$(realpath -m "${1:-$HOME}")"
 [[ "$target" == "$(realpath -m "$HOME")" ]] || exit 0
 
-sudo pacman -Syu --needed --noconfirm \
-    alacritty neovim python fish stow git curl github-cli git-delta \
-    starship zoxide eza fzf fd bat tldr lazygit jq ttf-jetbrains-mono-nerd zed mise \
-    nodejs npm nix worktrunk dosfstools ntfs-3g usb_modeswitch \
-    google-chrome zen-browser-bin t3code-bin tailscale
-sudo systemctl enable --now nix-daemon.service nix-daemon.socket
+sudo pacman -Syu --needed --noconfirm github-cli tailscale
+bash scripts/setup-github.sh
 
 if tailscale status &>/dev/null; then
     echo "Tailscale already connected"
@@ -23,10 +19,17 @@ elif [[ -t 0 ]]; then
     fi
 fi
 
-mise use -g herdr npm:hunkdiff
-
 # Bash as the login shell runs ssh commands and scripts in bash;
 # ~/.bashrc starts fish in interactive terminals.
-if [[ "$(getent passwd "$USER" | cut -d: -f7)" != /bin/bash ]]; then
+if [[ -t 0 && "$(getent passwd "$USER" | cut -d: -f7)" != /bin/bash ]]; then
     chsh -s /bin/bash "$USER"
 fi
+
+sudo pacman -S --needed --noconfirm \
+    alacritty neovim python fish stow git make curl git-delta \
+    starship zoxide eza fzf fd bat tldr lazygit jq ttf-jetbrains-mono-nerd zed mise \
+    nodejs npm nix worktrunk dosfstools ntfs-3g usb_modeswitch \
+    google-chrome zen-browser-bin t3code-bin
+sudo systemctl enable --now nix-daemon.service nix-daemon.socket
+
+mise use -g herdr npm:hunkdiff

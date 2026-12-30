@@ -55,6 +55,30 @@ test_stow_round_trip() {
     [[ -z "$leftover_link" ]] || fail "managed link was not unstowed: $leftover_link"
 }
 
+test_install() (
+    export HOME="$test_root/install" USER=tester
+    local bin="$HOME/bin"
+    mkdir -p "$bin" "$HOME/dotfiles"
+    ln -s "$(command -v bash)" "$(command -v sh)" "$(command -v git)" "$(command -v make)" \
+        "$(command -v realpath)" "$(command -v touch)" "$(command -v script)" "$bin"
+    ln -s "$BASH" "$bin/nixos-version"
+    printf '#!%s\ntouch "$HOME/login"\n' "$BASH" > "$bin/nuxos"
+    printf '#!%s\n[[ $2 == status ]] && exit 1\ntouch "$HOME/login"\n' "$BASH" > "$bin/gh"
+    printf '#!%s\nif [[ $1 == shell ]]; then exec make; fi\ntouch "$HOME/apps"\n' "$BASH" > "$bin/nix"
+    chmod +x "$bin"/{nuxos,gh,nix}
+    export PATH="$bin" SHELL="$BASH"
+
+    printf 'all:\n\t@touch ran\n' > "$HOME/dotfiles/Makefile"
+    git init -q "$HOME/dotfiles"
+    bash install.sh
+    [[ -e "$HOME/dotfiles/ran" ]] || fail 'installer did not use the local Makefile'
+
+    # Keep stdin a terminal. The third answer must still be there after both questions.
+    printf 'n\nn\ndone\n' | script -qec 'bash scripts/setup-nixos.sh && read -r rest && test "$rest" = done' /dev/null \
+        || fail 'declining setup did not leave the terminal ready'
+    [[ -e "$HOME/apps" && ! -e "$HOME/login" ]] || fail 'declining sign-in did not continue to apps'
+)
+
 test_update_continues() {
     local bin="$test_root/update-bin"
     local home="$test_root/update-home"
@@ -75,6 +99,7 @@ test_update_continues() {
 
 test_conflict_backup
 test_update_continues
+test_install
 mkdir -p "$test_root/bin"
 ln -s "$(command -v realpath)" "$test_root/bin/realpath"
 printf '#!%s\n' "$BASH" > "$test_root/bin/nixos-version"

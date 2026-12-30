@@ -30,6 +30,7 @@ setup_tailscale() {
 if [[ "${2:-}" == --update ]]; then
     nix flake update --flake "path:$PWD/nixos"
 elif [[ -t 0 ]] && command -v nuxos >/dev/null; then
+    bash scripts/setup-github.sh
     setup_tailscale
 fi
 nix run "path:$PWD/nixos#home-manager" -- switch --impure --flake "path:$PWD/nixos#default"
