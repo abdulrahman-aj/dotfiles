@@ -32,7 +32,12 @@ if [[ "${2:-}" == --update ]]; then
 elif [[ -t 0 ]] && command -v nuxos >/dev/null; then
     bash scripts/setup-github.sh
     setup_tailscale
-    VISUAL='bash scripts/install-personal.sh' nuxos edit
+    # Older installers used { pkgs, ... }: {} or just {}.
+    if [[ -r /etc/nixos/personal.nix ]] &&
+        [[ $(grep -v '^[[:space:]]*#' /etc/nixos/personal.nix | tr -d '[:space:]') =~ ^(\{[[:alnum:]_,]*\.\.\.\}:)?\{\}$ ]]; then
+        echo "Replacing empty personal.nix (including comments) to disable HTTP/2 for Nix downloads."
+        VISUAL='cp nixos/personal.nix' nuxos edit
+    fi
 fi
 
 if [[ ${2:-} == --agents ]]; then

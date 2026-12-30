@@ -9,7 +9,7 @@
     zen.inputs.nixpkgs.follows = "nixpkgs";
     zen.inputs.home-manager.follows = "home-manager";
     t3code = {
-      url = "file+https://api.github.com/repos/pingdotgg/t3code/releases/latest";
+      url = "file+https://github.com/pingdotgg/t3code/releases/latest/download/latest-linux.yml";
       flake = false;
     };
   };
@@ -28,19 +28,19 @@
         '';
       };
 
-      # Lock the release metadata so Nix can fetch the AppImage alongside the other apps.
-      release = builtins.fromJSON (builtins.readFile inputs.t3code);
-      asset = pkgs.lib.findFirst (a: a.name == "T3-Code-x86_64.AppImage") (throw "Missing T3 Code AppImage") release.assets;
+      # Lock the update manifest so Nix can fetch the AppImage alongside the other apps.
+      release = builtins.match "version: ([^\n]+)\n.*\npath: ([^\n]+)\nsha512: ([^\n]+)\n.*" (builtins.readFile inputs.t3code);
+      version = builtins.elemAt release 0;
       appImage = pkgs.fetchurl {
-        url = asset.browser_download_url;
-        sha256 = pkgs.lib.removePrefix "sha256:" asset.digest;
+        url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/${builtins.elemAt release 1}";
+        hash = "sha512-${builtins.elemAt release 2}";
       };
 
       # Upstream's AppImage, because nixpkgs lags behind. Patched instead of run in
       # appimageTools' sandbox, where sudo can't work in T3's terminals.
       t3code = pkgs.stdenv.mkDerivation {
         name = "t3code";
-        src = pkgs.appimageTools.extract { pname = "t3code"; version = release.tag_name; src = appImage; };
+        src = pkgs.appimageTools.extract { pname = "t3code"; inherit version; src = appImage; };
         nativeBuildInputs = with pkgs; [ autoPatchelfHook wrapGAppsHook3 ];
         buildInputs = with pkgs; [ alsa-lib cups gtk3 libgbm libsecret nspr nss systemdMinimal ];
         # Opened by name at run time, so autoPatchelf can't find them.
