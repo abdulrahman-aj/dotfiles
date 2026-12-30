@@ -60,7 +60,7 @@
           programs.home-manager.enable = true;
           news.display = "silent";
           home.packages = with pkgs; [
-            t3code zen google-chrome zed-editor neovim papers
+            t3code zen google-chrome zed-editor neovim
             herdr hunk fish starship zoxide eza fzf fd bat jq
             lazygit delta tealdeer worktrunk
             stow gh gnumake python3 nodejs mise
