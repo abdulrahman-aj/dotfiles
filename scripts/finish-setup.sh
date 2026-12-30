@@ -28,6 +28,7 @@ sign_in() {
         return
     fi
 
+    # nuxos enable exits 1 both when already enabled and when the user declines.
     if [[ -f /etc/arch-release ]]; then
         sudo systemctl enable --now tailscaled.service || return 0
     elif systemctl cat tailscaled.service &>/dev/null; then
