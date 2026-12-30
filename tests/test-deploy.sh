@@ -111,6 +111,14 @@ test_update_pulls() (
     [[ "$HOME/new" -ef "$dots/home/new" && "$HOME/moved" -ef "$dots/home/moved" ]] || fail 'missing new links'
     [[ ! -L "$HOME/old/move" && ! -L "$HOME/old/remove" ]] || fail 'stale links after update'
 
+    touch "$upstream/home/retry"
+    git -C "$upstream" add home/retry
+    git -C "$upstream" commit -qm retry
+    ! STOW=false bash "$HOME/.local/bin/update" >/dev/null 2>&1 || fail 'update hid a failed stow'
+    [[ -e "$dots/home/retry" && ! -e "$HOME/retry" ]] || fail 'expected a pulled but unlinked file'
+    bash "$HOME/.local/bin/update"
+    [[ "$HOME/retry" -ef "$dots/home/retry" ]] || fail 'update did not retry stow'
+
     before=$(git -C "$dots" rev-parse HEAD)
     echo remote > "$upstream/home/settings"
     git -C "$upstream" commit -qam clash

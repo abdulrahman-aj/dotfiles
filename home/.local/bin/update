@@ -18,7 +18,7 @@ pull() (
     git fetch origin main && git merge --ff-only --no-autostash --no-overwrite-ignore FETCH_HEAD
 )
 
-relink() (
+remove_stale_links() (
     cd ~/dotfiles || exit 1
     # Stow misses stale links when their whole source directory disappeared.
     while IFS= read -r -d '' file; do
@@ -27,7 +27,6 @@ relink() (
             rm -- "$link" || exit 1
         fi
     done < <(git diff --name-only --no-renames --diff-filter=D -z "$1" HEAD -- home)
-    make stow
 )
 
 if [[ ${1-} != --pulled ]]; then
@@ -42,7 +41,11 @@ if [[ -d ~/agent-config ]]; then
     part agent-config pull agent-config
 fi
 if [[ ${1-} == --pulled ]]; then
-    part 'Dotfile links' relink "$2"
+    part 'Removed dotfiles' remove_stale_links "$2"
+fi
+# Also repair links after a manual pull or a failed stow on the last run.
+if [[ $(git -C ~/dotfiles branch --show-current) == main ]]; then
+    part 'Dotfile links' make -C ~/dotfiles stow
 fi
 
 if command -v nixos-version >/dev/null; then
