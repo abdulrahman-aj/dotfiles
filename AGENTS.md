@@ -1,28 +1,16 @@
 # dotfiles
 
-Personal dotfiles managed with GNU Stow. Deploying to a new machine: clone the repo and run `make`.
+For a new machine, follow the setup in README.md.
 
 ## Structure
 
-`home/` is a stow package that mirrors `~/` 1:1: strip the `home/` prefix to
-get the deployed path (e.g. `home/.config/fish/config.fish` → `~/.config/fish/config.fish`).
-New dotfiles go under `home/` at their deployed relative path.
-New files need `make` to be stowed live; edits to stowed files are live
-via symlink unless an app replaced the link — run `make` to verify
-and restore, unless told otherwise.
+New dotfiles go under `home/` at their deployed relative path. Edits through
+links are live. Unless told otherwise, run `make stow` to link new files and
+restore replaced links. Plain `make` also runs machine and agent setup and
+updates Fish plugins.
 
-## Key Commands
-
-```bash
-make          # deploy everything (stow home/ + AI setup)
-make agents   # deploy agent-config and install its tools for the current home
-make check    # dry-run and report conflicts
-make test     # run deployment tests in isolated temporary homes
-make unstow   # remove all symlinks
-```
-
-Pass `TARGET=/path/to/home` to deploy to another home directory without
-installing packages or changing the login shell.
+Use `make test` for isolated deployment tests. A separate `TARGET` skips
+machine setup, but a full deployment still runs agent install and Fisher.
 
 ## Deployment Architecture
 
@@ -30,14 +18,12 @@ installing packages or changing the login shell.
   to a timestamped `.dotfiles-backups/` directory under the target home.
 - Stow uses `--no-folding`, keeping managed directories writable and linking their
   individual files instead of linking whole directory trees into the repo.
-- Fisher is an external bootstrap step run after Stow. It honors
-  `TARGET`, preserves unrelated existing configurations, and is safe to retry.
+- Keep Fisher after Stow. It must honor `TARGET`, preserve unrelated
+  configuration and allow retries.
 - Arch app/tool setup uses Pacman with configured binary repositories, restricted
   to the real `$HOME`. Do not introduce AUR builds or require an AUR helper.
 - NixOS apps are listed in `nixos/flake.nix`. When adding a tool on Arch, add it
   there too. System settings belong in `/etc/nixos`, which this repo never writes.
-- All files in `home/` are stowed. OpenCode configuration belongs exclusively
-  to agent-config.
 - The repo owns `mimeapps.list` and `xdg-terminals.list` (which sets terminal
   preference order). Applications may atomically replace their Stow links; the
   next deployment backs up changed files and restores repository versions.
@@ -53,8 +39,8 @@ OpenCode agent profiles are retired; T3 selects providers and models.
 ## T3 settings
 
 `home/.t3/userdata/` holds T3's settings for personal machines. T3 writes UI
-changes through the links, and this repo is public, so check new keys in a diff
-for secrets before committing.
+changes through the links, and this repo is public, so check changed values
+as well as new keys for secrets before committing.
 
 ## Constraints
 
