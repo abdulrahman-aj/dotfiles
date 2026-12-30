@@ -8,7 +8,18 @@ STOW_FLAGS := --no-folding
 AGENT_CONFIG_DIR ?= $(TARGET_ABS)/agent-config
 AGENT_CONFIG_REPO ?= https://github.com/abdulrahman-aj/agent-config.git
 
+ifeq ($(TARGET_ABS),$(abspath $(HOME)))
+nuxos := $(shell command -v nuxos)
+endif
+ifdef nuxos
+all: nuxos-setup stow fisher
+.PHONY: nuxos-setup
+nuxos-setup:
+	@bash scripts/setup-nixos.sh "$(TARGET_ABS)" --agents
+else
 all: bootstrap stow agents fisher
+endif
+all:
 	@bash scripts/finish-setup.sh "$(TARGET_ABS)"
 
 bootstrap:

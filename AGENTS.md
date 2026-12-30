@@ -23,7 +23,8 @@ machine setup, but a full deployment still runs agent install and Fisher.
 - Arch app/tool setup uses Pacman with configured binary repositories, restricted
   to the real `$HOME`. Do not introduce AUR builds or require an AUR helper.
 - NixOS apps are listed in `nixos/flake.nix`. When adding a tool on Arch, add it
-  there too. System settings belong in `/etc/nixos`, which this repo never writes.
+  there too. Only `nuxos edit` applies personal settings to an empty installer
+  template. Never write directly to `/etc/nixos`.
 - The repo owns `mimeapps.list` and `xdg-terminals.list` (which sets terminal
   preference order). Applications may atomically replace their Stow links; the
   next deployment backs up changed files and restores repository versions.

@@ -61,8 +61,10 @@ test_install() (
     mkdir -p "$bin" "$HOME/dotfiles"
     ln -s "$(command -v bash)" "$(command -v sh)" "$(command -v git)" "$(command -v make)" \
         "$(command -v realpath)" "$(command -v touch)" "$(command -v script)" "$bin"
+    ln -s "$(command -v mktemp)" "$(command -v cat)" "$(command -v rm)" "$bin"
+    ln -s "$(command -v grep)" "$(command -v tr)" "$bin"
     ln -s "$BASH" "$bin/nixos-version"
-    printf '#!%s\ntouch "$HOME/login"\n' "$BASH" > "$bin/nuxos"
+    printf '#!%s\n[[ $1 == edit ]] || touch "$HOME/login"\n' "$BASH" > "$bin/nuxos"
     printf '#!%s\n[[ $2 == status ]] && exit 1\ntouch "$HOME/login"\n' "$BASH" > "$bin/gh"
     printf '#!%s\nif [[ $1 == shell ]]; then exec make; fi\ntouch "$HOME/apps"\n' "$BASH" > "$bin/nix"
     chmod +x "$bin"/{nuxos,gh,nix}
@@ -77,6 +79,15 @@ test_install() (
     printf 'n\nn\ndone\n' | script -qec 'bash scripts/setup-nixos.sh && read -r rest && test "$rest" = done' /dev/null \
         || fail 'declining setup did not leave the terminal ready'
     [[ -e "$HOME/apps" && ! -e "$HOME/login" ]] || fail 'declining sign-in did not continue to apps'
+
+    printf '#!%s\n[[ $1 == shell ]] || exit "${apps_status:-0}"\n[[ -e "$HOME/online" ]] || { echo offline >&2; exit 1; }\ntouch "$HOME/agents"\n' "$BASH" > "$bin/nix"
+    local output
+    ! output=$(bash scripts/setup-nixos.sh "$HOME" --agents 2>&1 </dev/null) || fail 'ignored a failed download'
+    [[ $output == *offline* ]] || fail 'hid the download error'
+    touch "$HOME/online"
+    bash scripts/setup-nixos.sh "$HOME" --agents </dev/null
+    [[ -e "$HOME/agents" ]] || fail 'did not retry the download'
+    ! apps_status=1 bash scripts/setup-nixos.sh "$HOME" --agents </dev/null || fail 'ignored a failed app install'
 )
 
 test_update_continues() {
