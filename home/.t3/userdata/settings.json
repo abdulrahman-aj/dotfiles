@@ -41,15 +41,18 @@
     ]
   },
   "projectSettingsFolded": true,
+  "providerDisplayNamesMigrated": true,
+  "githubStarPromptDismissed": true,
+  "sidebarAutoSettleAfterDays": null,
   "idleCompaction": "onReturn",
   "autoResumeLimitedThreads": true,
-  "linkedEnvironmentsEnabled": true,
   "sidebarAutoSettleOnMerge": false,
   "defaultThemeSetAt": "2026-12-04T02:18:19.881Z",
   "providerInstances": {
     "opencode": {
       "driver": "opencode",
       "enabled": true,
+      "usageAccess": "allowed",
       "config": {
         "binaryPath": "opencode",
         "serverUrl": "",
@@ -59,15 +62,21 @@
     },
     "claudeAgent": {
       "driver": "claudeAgent",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "antigravity": {
       "driver": "antigravity",
       "enabled": true,
+      "usageAccess": "allowed",
       "config": {
         "authMethod": "oauth-personal",
         "binaryPath": "agy"
       }
+    },
+    "codex": {
+      "driver": "codex",
+      "usageAccess": "allowed"
     }
   }
 }

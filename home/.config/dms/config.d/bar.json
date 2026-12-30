@@ -4,13 +4,19 @@
       "id": "default",
       "name": "Main Bar",
       "enabled": true,
-      "position": 0,
+      "position": 1,
       "showOnLastDisplay": true,
       "leftWidgets": [
         "launcherButton",
         {
           "id": "workspaceSwitcher",
-          "showOccupiedWorkspacesOnly": true
+          "showOccupiedWorkspacesOnly": true,
+          "workspaceIndicatorStyle": "pills",
+          "workspaceIndicatorCompact": false,
+          "workspaceIndicatorRoundness": -1,
+          "showWorkspaceIndex": false,
+          "showWorkspaceApps": false,
+          "showSpecialWorkspaces": false
         },
         "focusedWindow"
       ],
@@ -27,8 +33,32 @@
       "rightWidgets": [
         "systemTray",
         "clipboard",
-        "cpuUsage",
-        "memUsage",
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": [
+                "usage"
+              ]
+            }
+          ]
+        },
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "memory",
+              "vals": [
+                "used"
+              ]
+            }
+          ]
+        },
         "notificationButton",
         {
           "id": "keyboard_layout_name",
@@ -44,8 +74,7 @@
       "dot": false,
       "screenPreferences": [
         "all"
-      ],
-      "island": false
+      ]
     }
   ]
 }
