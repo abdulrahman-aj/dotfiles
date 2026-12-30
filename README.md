@@ -54,12 +54,6 @@ Skip either and run `make` again later.
   sign-in link. If already connected, `make` skips this step. Run
   `sudo tailscale set --ssh` to enable SSH on an existing connection.
 
-After the questions, `nuxos edit` applies `nixos/personal.nix` only if
-`/etc/nixos/personal.nix` has no settings (comments are replaced). This asks for
-sudo and disables HTTP/2 so Nix can download over several connections.
-`make` installs apps and agents together. If either fails, fix the reported
-error and rerun `make`.
-
 On other NixOS systems, set `services.tailscale.enable = true;` in `/etc/nixos`
 and run `sudo nixos-rebuild switch`, then `sudo tailscale up --operator=$USER`.
 
