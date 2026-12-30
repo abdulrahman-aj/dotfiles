@@ -32,8 +32,12 @@ On NixOS, `make` installs the apps listed in `nixos/flake.nix` with Home Manager
 without sudo. The system must provide the desktop, JetBrainsMono Nerd Font, Git, curl,
 nix-ld with the libraries Chrome needs and `~/.local/bin` on `PATH`.
 
-On NuxOS, `make` offers to set up Tailscale before installing apps unless you're
-already connected. This step uses sudo. If the service is missing,
+On Arch and NuxOS, `make` offers to set up Tailscale and allow SSH logins to
+this computer under your tailnet's rules. This step uses sudo. If you're
+already connected, `make` skips it. Run `sudo tailscale set --ssh` to enable
+Tailscale SSH on an existing connection.
+
+On NuxOS, the question comes before app downloads. If the service is missing,
 `nuxos enable tailscale` shows the change and asks you to confirm it. Answer `y`,
 then follow the sign-in link. You can skip this and run `make` again later.
 

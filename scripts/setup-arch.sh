@@ -15,16 +15,12 @@ sudo systemctl enable --now nix-daemon.service nix-daemon.socket
 if tailscale status &>/dev/null; then
     echo "Tailscale already connected"
 elif [[ -t 0 ]]; then
-    read -r -p "Set up Tailscale now? [Y/n] " reply
-    case "${reply:-Y}" in
-    [Yy]*)
-        sudo systemctl enable --now tailscaled.service
-        sudo tailscale up || echo \
-            "Tailscale login skipped; run 'sudo tailscale up' to log in."
-        sudo tailscale set --operator="$USER"
-        ;;
-    *) echo "Skipping Tailscale setup." ;;
-    esac
+    if ! read -r -p "Set up Tailscale and allow SSH logins over it? [Y/n] " reply || [[ ${reply:-Y} != [Yy]* ]]; then
+        echo "Skipping Tailscale setup."
+    elif sudo systemctl enable --now tailscaled.service; then
+        sudo tailscale up --ssh --operator="$USER" --timeout=2m || echo \
+            "Retry 'sudo tailscale up --ssh --operator=$USER' with any extra flags Tailscale listed above."
+    fi
 fi
 
 mise use -g herdr npm:hunkdiff
