@@ -62,7 +62,7 @@
           home.packages = with pkgs; [
             t3code zen google-chrome zed-editor neovim
             herdr hunk fish starship zoxide eza fzf fd bat jq
-            lazygit delta tealdeer worktrunk
+            lazygit btop delta tealdeer worktrunk
             stow gh gnumake python3 nodejs mise
             desktop-file-utils # T3 Code registers its links with update-desktop-database
           ];
