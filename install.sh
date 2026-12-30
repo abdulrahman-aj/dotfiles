@@ -5,7 +5,7 @@ repo=abdulrahman-aj/dotfiles
 if command -v nuxos >/dev/null; then
     run=(nix shell path:./nixos#gnumake path:./nixos#gh -c make)
 elif [[ -f /etc/arch-release ]]; then
-    sudo pacman -S --needed --noconfirm git make
+    sudo pacman -Syu --needed --noconfirm git make
     run=(make)
 else
     echo "For other systems, see https://github.com/$repo#setup" >&2

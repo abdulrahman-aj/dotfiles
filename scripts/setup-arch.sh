@@ -5,7 +5,7 @@ set -euo pipefail
 target="$(realpath -m "${1:-$HOME}")"
 [[ "$target" == "$(realpath -m "$HOME")" ]] || exit 0
 
-sudo pacman -S --needed --noconfirm github-cli tailscale
+sudo pacman -Syu --needed --noconfirm github-cli tailscale
 bash scripts/setup-github.sh
 
 if tailscale status &>/dev/null; then
@@ -25,7 +25,7 @@ if [[ -t 0 && "$(getent passwd "$USER" | cut -d: -f7)" != /bin/bash ]]; then
     chsh -s /bin/bash "$USER"
 fi
 
-sudo pacman -Syu --needed --noconfirm \
+sudo pacman -S --needed --noconfirm \
     alacritty neovim python fish stow git make curl git-delta \
     starship zoxide eza fzf fd bat tldr lazygit jq ttf-jetbrains-mono-nerd zed mise \
     nodejs npm nix worktrunk dosfstools ntfs-3g usb_modeswitch \
