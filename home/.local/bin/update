@@ -8,6 +8,11 @@ part() {
     "${@:2}" || failed+=("$1")
 }
 
+# Override pull.rebase so unrelated local edits can stay in place.
+part 'Dotfiles' git -C ~/dotfiles pull --no-rebase --ff-only
+[[ ! -d ~/agent-config ]] || part 'Agent config' git -C ~/agent-config pull --no-rebase --ff-only
+part 'Links' make -C ~/dotfiles stow
+
 if command -v nixos-version >/dev/null; then
     # NuxOS's own command, because it doesn't reinstall a version that `nuxos rollback` left.
     # How another NixOS gets updated is up to its owner.

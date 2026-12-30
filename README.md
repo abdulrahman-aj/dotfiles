@@ -57,6 +57,9 @@ configuration sets Zen as the default browser.
 
 ## Update
 
+`update` first pulls `~/dotfiles` and `~/agent-config` by fast-forward only and
+refreshes the links.
+
 On Arch or NixOS, run `update` from any directory. It updates the system, apps,
 agents and mise tools, and lists the parts that failed. It expects this repo
 in `~/dotfiles`. On NixOS without

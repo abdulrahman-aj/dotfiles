@@ -80,21 +80,41 @@ test_install() (
 )
 
 test_update_continues() {
-    local bin="$test_root/update-bin"
-    local home="$test_root/update-home"
-    local output
+    local bin="$test_root/update-bin" upstream="$test_root/upstream" output
+    local -x HOME="$test_root/update-home"
+    mkdir -p "$bin" "$HOME" "$upstream/home"
+    # Only these commands exist, so system setup cannot run.
+    ln -s "$(command -v bash)" "$(command -v sh)" "$(command -v make)" "$(command -v touch)" \
+        "$(command -v git)" "$(command -v stow)" "$bin"
+    ln -s "$(type -P true)" "$bin/sudo"
+    ln -s "$(type -P true)" "$bin/mise"
+    printf 'agents:\n\t@touch "$(HOME)/agents-ran"\nstow:\n\t@stow --no-folding -R -t "$(HOME)" home\n' > "$upstream/Makefile"
+    touch "$upstream/home/settings"
+    git init -qb main "$upstream"
+    git -C "$upstream" config user.name Test
+    git -C "$upstream" config user.email test@example.org
+    git -C "$upstream" add .
+    git -C "$upstream" commit -qm initial
+    git clone -q "$upstream" "$HOME/dotfiles"
+    git -C "$HOME/dotfiles" config pull.rebase true
 
-    mkdir -p "$bin" "$home/dotfiles"
-    printf 'agents:\n\t@touch "$(HOME)/agents-ran"\n' > "$home/dotfiles/Makefile"
-    # Only these commands exist, so nothing real can run, and sudo fails.
-    ln -s "$(command -v bash)" "$(command -v sh)" "$(command -v make)" "$(command -v touch)" "$bin"
-    printf '#!%s\nexit 1\n' "$BASH" > "$bin/sudo"
-    chmod +x "$bin/sudo"
+    echo local > "$test_root/edit"
+    cp "$test_root/edit" "$HOME/dotfiles/home/settings"
+    touch "$upstream/home/new"
+    git -C "$upstream" add .
+    git -C "$upstream" commit -qm new
+    PATH="$bin" bash home/.local/bin/update
+    cmp "$test_root/edit" "$HOME/settings" || fail 'lost an unrelated edit'
+    [[ "$HOME/new" -ef "$HOME/dotfiles/home/new" ]] || fail 'new dotfile not linked'
 
-    ! output="$(HOME="$home" PATH="$bin" bash home/.local/bin/update 2>&1)" \
-        || fail 'update hid a failed part'
-    [[ -e "$home/agents-ran" ]] || fail 'a failed part stopped the ones after it'
-    [[ "$output" == *Failed*System* ]] || fail 'update did not name the failed part'
+    rm "$HOME/agents-ran"
+    echo remote > "$upstream/home/settings"
+    git -C "$upstream" commit -qam clash
+    ln -sf "$(type -P false)" "$bin/sudo"
+    ! output="$(PATH="$bin" bash home/.local/bin/update 2>&1)" || fail 'update hid a failed part'
+    cmp "$test_root/edit" "$HOME/settings" || fail 'lost a conflicting edit'
+    [[ -e "$HOME/agents-ran" ]] || fail 'a failed part stopped the ones after it'
+    [[ "$output" == *Failed*Dotfiles*System* ]] || fail 'update did not name the failed parts'
 }
 
 test_conflict_backup
