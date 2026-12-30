@@ -62,6 +62,7 @@ test_install() (
     ln -s "$(command -v bash)" "$(command -v sh)" "$(command -v git)" "$(command -v make)" \
         "$(command -v realpath)" "$(command -v touch)" "$(command -v script)" "$bin"
     ln -s "$(command -v cmp)" "$(command -v cp)" "$(command -v mktemp)" "$(command -v cat)" "$(command -v rm)" "$bin"
+    ln -s "$(command -v grep)" "$(command -v tr)" "$bin"
     ln -s "$BASH" "$bin/nixos-version"
     printf '#!%s\nif [[ $1 == edit ]]; then exec $VISUAL "$HOME/personal.nix"; fi\ntouch "$HOME/login"\n' "$BASH" > "$bin/nuxos"
     printf '#!%s\n[[ $2 == status ]] && exit 1\ntouch "$HOME/login"\n' "$BASH" > "$bin/gh"
@@ -75,8 +76,7 @@ test_install() (
     [[ -e "$HOME/dotfiles/ran" ]] || fail 'installer did not use the local Makefile'
 
     # Keep stdin a terminal. The third answer must still be there after both questions.
-    cp nixos/personal.default.nix "$HOME/personal.nix"
-    echo '# local settings' >> "$HOME/personal.nix"
+    echo "{ lib, pkgs, ... }: { nix.settings.http2 = true; }" > "$HOME/personal.nix"
     cp "$HOME/personal.nix" "$HOME/original"
     printf 'n\nn\ndone\n' | script -qec 'bash scripts/setup-nixos.sh && read -r rest && test "$rest" = done' /dev/null \
         || fail 'declining setup did not leave the terminal ready'

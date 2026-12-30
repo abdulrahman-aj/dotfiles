@@ -49,7 +49,7 @@ On NuxOS, the question comes before app downloads. If the service is missing,
 then follow the sign-in link. You can skip this and run `make` again later.
 
 After the questions, `nuxos edit` applies `nixos/personal.nix` only if
-`/etc/nixos/personal.nix` still matches the installer template. This asks for
+`/etc/nixos/personal.nix` has no settings (comments are replaced). This asks for
 sudo and disables HTTP/2 so Nix can download over several connections.
 `make` installs apps and agents together. If either fails, fix the reported
 error and rerun `make`.
