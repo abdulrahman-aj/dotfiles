@@ -6,7 +6,8 @@ Personal configuration managed with GNU Stow.
 
 Requires internet access, `make` and `gh`. On Arch, setup also requires `sudo`.
 On NixOS, run `nix-shell -p gh gnumake` first to get both.
-On other distributions, install mise, Node.js and npm first.
+On other distributions, install mise, Node.js, npm and the tools listed in
+`scripts/check-prereqs.sh` first.
 On Arch, packages, including Chrome, Zen and T3 Code, are installed with Pacman
 from the configured binary repositories. Those repositories must provide these
 packages; setup does not fall back to AUR builds.
@@ -29,8 +30,7 @@ backed up under `~/.dotfiles-backups/`.
 
 On NixOS, `make` installs the apps listed in `nixos/flake.nix` with Home Manager,
 without sudo. The system must provide the desktop, JetBrainsMono Nerd Font, Git, curl,
-nix-ld with the libraries Chrome needs, a flake in `/etc/nixos` and `~/.local/bin` on
-`PATH`.
+nix-ld with the libraries Chrome needs and `~/.local/bin` on `PATH`.
 
 Settings that need the system stay in `/etc/nixos`, outside this repo. For Tailscale,
 set `services.tailscale.enable = true;` there and run `sudo nixos-rebuild switch`. Then
@@ -42,8 +42,9 @@ configuration sets Zen as the default browser.
 
 ## Update
 
-Run `update` from any directory. It updates the system, apps, agents and mise tools,
-and lists the parts that failed. It expects this repo in `~/dotfiles`. On NixOS without
+On Arch or NixOS, run `update` from any directory. It updates the system, apps,
+agents and mise tools, and lists the parts that failed. It expects this repo
+in `~/dotfiles`. On NixOS without
 [NuxOS](https://github.com/abdulrahman-aj/nuxos), it leaves the system to you.
 
 On NixOS, `nixos/flake.nix` lists the apps. After an edit, `update` applies it. To apply
@@ -58,8 +59,8 @@ last change:
 ## T3 settings
 
 `make` links T3's `settings.json` and `client-settings.json`, so UI changes
-show up in git. This repo is public, so GitHub secret scanning with push
-protection blocks pushes that contain a known secret format.
+show up in git. Review changes for secrets before committing to this public
+repo. GitHub push protection can catch some secrets at push time.
 
 T3 runs Gemini through its Antigravity provider. `binaryPath: agy` makes it use
 the `agy` CLI that agent-config installs instead of downloading its own

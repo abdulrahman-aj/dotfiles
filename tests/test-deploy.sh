@@ -28,7 +28,7 @@ test_conflict_backup() {
 test_stow_round_trip() {
     local target="$test_root/stow-home"
     local agent_checkout="$test_root/agents"
-    local leftover_link
+    local leftover_link src dest
 
     mkdir -p "$target"
     mkdir -p "$agent_checkout"
@@ -45,6 +45,10 @@ test_stow_round_trip() {
     [[ -L "$target/.config/niri/dms/binds.kdl" ]] || fail 'Niri bindings are not linked'
     [[ -L "$target/.config/dms/config.d/preferences.json" ]] || fail 'Dux preferences are not linked'
     [[ -L "$target/.config/alacritty/alacritty.toml" ]] || fail 'Alacritty config is not linked'
+    git ls-files -z --cached --others --exclude-standard -- home | while IFS= read -r -d '' src; do
+        dest="$target/${src#home/}"
+        [[ -L "$dest" && "$dest" -ef "$src" ]] || fail "Check Stow ignores and link target for $src"
+    done
     make -s check TARGET="$target" AGENT_CONFIG_DIR="$agent_checkout" >/dev/null
     make -s unstow TARGET="$target" AGENT_CONFIG_DIR="$agent_checkout" >/dev/null
     leftover_link="$(find "$target" -type l -print -quit)"
