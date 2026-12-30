@@ -37,10 +37,10 @@ fi
 
 if [[ ${2:-} == --agents ]]; then
     log=$(mktemp)
-    trap 'rm -f "$log"' EXIT
     echo "Installing agents alongside apps. Follow agent progress in $log"
     nix shell --no-eval-cache --no-write-lock-file path:./nixos#{mise,nodejs,stow} -c make agents >"$log" 2>&1 &
     agents=$!
+    trap 'kill "$agents" 2>/dev/null || true; rm -f "$log"' EXIT
 fi
 status=0
 nix run "path:$PWD/nixos#home-manager" -- switch --impure --flake "path:$PWD/nixos#default" || status=1
