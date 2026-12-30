@@ -56,82 +56,43 @@ test_stow_round_trip() {
 }
 
 test_update_continues() {
-    local bin="$test_root/update-bin"
-    local home="$test_root/update-home"
-    local output
-
-    mkdir -p "$bin" "$home/dotfiles"
-    printf 'agents:\n\t@touch "$(HOME)/agents-ran"\n' > "$home/dotfiles/Makefile"
-    # Only these commands exist, so nothing real can run, and sudo fails.
-    ln -s "$(command -v bash)" "$(command -v sh)" "$(command -v make)" "$(command -v touch)" "$bin"
-    printf '#!%s\nexit 1\n' "$BASH" > "$bin/sudo"
-    chmod +x "$bin/sudo"
-
-    ! output="$(HOME="$home" PATH="$bin" bash home/.local/bin/update 2>&1)" \
-        || fail 'update hid a failed part'
-    [[ -e "$home/agents-ran" ]] || fail 'a failed part stopped the ones after it'
-    [[ "$output" == *Failed*System* ]] || fail 'update did not name the failed part'
-}
-
-test_update_pulls() (
-    export HOME="$test_root/pull" GIT_CONFIG_NOSYSTEM=1
-    export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.org
-    export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.org
-    local upstream="$test_root/upstream" dots="$HOME/dotfiles" output before
-    mkdir -p "$HOME/bin" "$upstream/home/old" "$upstream/home/.local/bin"
-    export PATH="$HOME/bin:$PATH"
-    for cmd in sudo mise nixos-version nuxos nix; do
-        ln -s "$(type -P true)" "$HOME/bin/$cmd"
-    done
-    cp -r Makefile scripts "$upstream"
-    cp home/.local/bin/update "$upstream/home/.local/bin/"
-    touch "$upstream/home/old/move" "$upstream/home/old/remove" "$upstream/home/settings"
+    local bin="$test_root/update-bin" upstream="$test_root/upstream" output
+    local -x HOME="$test_root/update-home"
+    mkdir -p "$bin" "$HOME" "$upstream/home"
+    # Only these commands exist, so system setup cannot run.
+    ln -s "$(command -v bash)" "$(command -v sh)" "$(command -v make)" "$(command -v touch)" \
+        "$(command -v git)" "$(command -v stow)" "$bin"
+    ln -s "$(type -P true)" "$bin/sudo"
+    ln -s "$(type -P true)" "$bin/mise"
+    printf 'agents:\n\t@touch "$(HOME)/agents-ran"\nstow:\n\t@stow --no-folding -R -t "$(HOME)" home\n' > "$upstream/Makefile"
+    touch "$upstream/home/settings"
     git init -qb main "$upstream"
+    git -C "$upstream" config user.name Test
+    git -C "$upstream" config user.email test@example.org
     git -C "$upstream" add .
     git -C "$upstream" commit -qm initial
-    git clone -q "$upstream" "$dots"
-    git init -qb main "$test_root/agents-upstream"
-    printf 'install setup:\n\t@true\n' > "$test_root/agents-upstream/Makefile"
-    git -C "$test_root/agents-upstream" add .
-    git -C "$test_root/agents-upstream" commit -qm initial
-    git clone -q "$test_root/agents-upstream" "$HOME/agent-config"
-    make -s -C "$dots" stow >/dev/null
+    git clone -q "$upstream" "$HOME/dotfiles"
+    git -C "$HOME/dotfiles" config pull.rebase true
 
-    printf 'local\n' > "$HOME/settings"
-    cp "$HOME/settings" "$test_root/local"
-    mv "$upstream/home/old/move" "$upstream/home/moved"
-    rm "$upstream/home/old/remove"
+    echo local > "$test_root/edit"
+    cp "$test_root/edit" "$HOME/dotfiles/home/settings"
     touch "$upstream/home/new"
-    echo 'touch "$HOME/new-update"' >> "$upstream/home/.local/bin/update"
-    git -C "$upstream" add -A
-    git -C "$upstream" commit -qm links
-    bash "$HOME/.local/bin/update"
-    cmp "$test_root/local" "$HOME/settings" || fail 'update lost a harmless edit'
-    [[ -e "$HOME/new-update" ]] || fail 'update kept running the old script'
-    [[ "$HOME/new" -ef "$dots/home/new" && "$HOME/moved" -ef "$dots/home/moved" ]] || fail 'missing new links'
-    [[ ! -L "$HOME/old/move" && ! -L "$HOME/old/remove" ]] || fail 'stale links after update'
+    git -C "$upstream" add .
+    git -C "$upstream" commit -qm new
+    PATH="$bin" bash home/.local/bin/update
+    cmp "$test_root/edit" "$HOME/settings" || fail 'lost an unrelated edit'
+    [[ "$HOME/new" -ef "$HOME/dotfiles/home/new" ]] || fail 'new dotfile not linked'
 
-    touch "$upstream/home/retry"
-    git -C "$upstream" add home/retry
-    git -C "$upstream" commit -qm retry
-    ! STOW=false bash "$HOME/.local/bin/update" >/dev/null 2>&1 || fail 'update hid a failed stow'
-    [[ -e "$dots/home/retry" && ! -e "$HOME/retry" ]] || fail 'expected a pulled but unlinked file'
-    bash "$HOME/.local/bin/update"
-    [[ "$HOME/retry" -ef "$dots/home/retry" ]] || fail 'update did not retry stow'
-
-    before=$(git -C "$dots" rev-parse HEAD)
+    rm "$HOME/agents-ran"
     echo remote > "$upstream/home/settings"
     git -C "$upstream" commit -qam clash
-    printf 'install setup:\n\t@touch "$(HOME)/agents-updated"\n' > "$test_root/agents-upstream/Makefile"
-    git -C "$test_root/agents-upstream" commit -qam change
-    git -C "$dots" config merge.autoStash true
-    ! output=$(bash "$HOME/.local/bin/update" 2>&1) || fail 'update hid a conflict'
-    [[ $output == *Failed*dotfiles* && $(git -C "$dots" rev-parse HEAD) == "$before" ]] || fail 'clash advanced dotfiles'
-    cmp "$test_root/local" "$HOME/settings" || fail 'update lost a conflicting edit'
-    [[ -e "$HOME/agents-updated" ]] || fail 'failed dotfiles pull stopped agent-config'
-)
+    ln -sf "$(type -P false)" "$bin/sudo"
+    ! output="$(PATH="$bin" bash home/.local/bin/update 2>&1)" || fail 'update hid a failed part'
+    cmp "$test_root/edit" "$HOME/settings" || fail 'lost a conflicting edit'
+    [[ -e "$HOME/agents-ran" ]] || fail 'a failed part stopped the ones after it'
+    [[ "$output" == *Failed*Dotfiles*System* ]] || fail 'update did not name the failed parts'
+}
 
-test_update_pulls
 test_conflict_backup
 test_update_continues
 mkdir -p "$test_root/bin"

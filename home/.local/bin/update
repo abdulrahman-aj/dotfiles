@@ -8,45 +8,10 @@ part() {
     "${@:2}" || failed+=("$1")
 }
 
-pull() (
-    cd "$HOME/$1" || exit 1
-    branch=$(git branch --show-current) || exit 1
-    if [[ $branch != main ]]; then
-        echo "Skipping $1 on ${branch:-detached HEAD}."
-        exit 0
-    fi
-    git fetch origin main && git merge --ff-only --no-autostash --no-overwrite-ignore FETCH_HEAD
-)
-
-remove_stale_links() (
-    cd ~/dotfiles || exit 1
-    # Stow misses stale links when their whole source directory disappeared.
-    while IFS= read -r -d '' file; do
-        link=$HOME/${file#home/}
-        if [[ -L $link && ! -e $link && $(readlink "$link") == "$(realpath -ms --relative-to="${link%/*}" "$file")" ]]; then
-            rm -- "$link" || exit 1
-        fi
-    done < <(git diff --name-only --no-renames --diff-filter=D -z "$1" HEAD -- home)
-)
-
-if [[ ${1-} != --pulled ]]; then
-    before=$(git -C ~/dotfiles rev-parse HEAD)
-    part dotfiles pull dotfiles
-    if [[ ${#failed[@]} == 0 && $before && $before != "$(git -C ~/dotfiles rev-parse HEAD)" ]]; then
-        # Continue in the version we just pulled, including changes to update itself.
-        exec bash ~/dotfiles/home/.local/bin/update --pulled "$before"
-    fi
-fi
-if [[ -d ~/agent-config ]]; then
-    part agent-config pull agent-config
-fi
-if [[ ${1-} == --pulled ]]; then
-    part 'Removed dotfiles' remove_stale_links "$2"
-fi
-# Also repair links after a manual pull or a failed stow on the last run.
-if [[ $(git -C ~/dotfiles branch --show-current) == main ]]; then
-    part 'Dotfile links' make -C ~/dotfiles stow
-fi
+# Override pull.rebase so unrelated local edits can stay in place.
+part 'Dotfiles' git -C ~/dotfiles pull --no-rebase --ff-only
+[[ ! -d ~/agent-config ]] || part 'Agent config' git -C ~/agent-config pull --no-rebase --ff-only
+part 'Links' make -C ~/dotfiles stow
 
 if command -v nixos-version >/dev/null; then
     # NuxOS's own command, because it doesn't reinstall a version that `nuxos rollback` left.
