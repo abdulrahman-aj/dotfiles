@@ -9,7 +9,7 @@
     zen.inputs.nixpkgs.follows = "nixpkgs";
     zen.inputs.home-manager.follows = "home-manager";
     t3code = {
-      url = "file+https://github.com/pingdotgg/t3code/releases/latest/download/T3-Code-x86_64.AppImage";
+      url = "file+https://api.github.com/repos/pingdotgg/t3code/releases/latest";
       flake = false;
     };
   };
@@ -28,11 +28,19 @@
         '';
       };
 
+      # Lock the release metadata so Nix can fetch the AppImage alongside the other apps.
+      release = builtins.fromJSON (builtins.readFile inputs.t3code);
+      asset = pkgs.lib.findFirst (a: a.name == "T3-Code-x86_64.AppImage") (throw "Missing T3 Code AppImage") release.assets;
+      appImage = pkgs.fetchurl {
+        url = asset.browser_download_url;
+        sha256 = pkgs.lib.removePrefix "sha256:" asset.digest;
+      };
+
       # Upstream's AppImage, because nixpkgs lags behind. Patched instead of run in
       # appimageTools' sandbox, where sudo can't work in T3's terminals.
       t3code = pkgs.stdenv.mkDerivation {
         name = "t3code";
-        src = pkgs.appimageTools.extract { pname = "t3code"; version = "latest"; src = inputs.t3code; };
+        src = pkgs.appimageTools.extract { pname = "t3code"; version = release.tag_name; src = appImage; };
         nativeBuildInputs = with pkgs; [ autoPatchelfHook wrapGAppsHook3 ];
         buildInputs = with pkgs; [ alsa-lib cups gtk3 libgbm libsecret nspr nss systemdMinimal ];
         # Opened by name at run time, so autoPatchelf can't find them.
@@ -66,13 +74,12 @@
             stow gh gnumake python3 nodejs mise
             desktop-file-utils # T3 Code registers its links with update-desktop-database
           ];
-          # Upstream's link only serves the newest release, so cleaning Nix's store
-          # must not remove the installed one.
+          # Keep the locked release metadata even after GitHub starts serving a newer release.
           home.extraDependencies = [ inputs.t3code ];
         } ];
       };
       packages.x86_64-linux = {
-        inherit (pkgs) gh gnumake;
+        inherit (pkgs) gh gnumake mise nodejs stow;
         inherit (inputs.home-manager.packages.x86_64-linux) home-manager;
       };
     };

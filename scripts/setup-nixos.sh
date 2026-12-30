@@ -32,5 +32,20 @@ if [[ "${2:-}" == --update ]]; then
 elif [[ -t 0 ]] && command -v nuxos >/dev/null; then
     bash scripts/setup-github.sh
     setup_tailscale
+    VISUAL='bash scripts/install-personal.sh' nuxos edit
 fi
-nix run "path:$PWD/nixos#home-manager" -- switch --impure --flake "path:$PWD/nixos#default"
+
+if [[ ${2:-} == --agents ]]; then
+    log=$(mktemp)
+    trap 'rm -f "$log"' EXIT
+    echo "Installing agents alongside apps. Follow agent progress in $log"
+    nix shell --no-write-lock-file path:./nixos#{mise,nodejs,stow} -c make agents >"$log" 2>&1 &
+    agents=$!
+fi
+status=0
+nix run "path:$PWD/nixos#home-manager" -- switch --impure --flake "path:$PWD/nixos#default" || status=1
+if [[ ${2:-} == --agents ]]; then
+    echo "Waiting for agents..."
+    wait "$agents" || { cat "$log" >&2; status=1; }
+fi
+exit "$status"
