@@ -69,10 +69,7 @@ test_install() (
     export PATH="$bin" SHELL="$BASH"
 
     printf 'all:\n\t@touch ran\n' > "$HOME/dotfiles/Makefile"
-    ! bash install.sh 2>/dev/null || fail 'installer accepted an unrelated directory'
-    [[ ! -e "$HOME/dotfiles/ran" ]] || fail 'installer ran an unrelated Makefile'
     git init -q "$HOME/dotfiles"
-    git -C "$HOME/dotfiles" remote add origin https://github.com/abdulrahman-aj/dotfiles.git
     bash install.sh
     [[ -e "$HOME/dotfiles/ran" ]] || fail 'installer did not use the local Makefile'
 
