@@ -9,7 +9,7 @@ target="$(realpath -m "${1:-$HOME}")"
 if [[ "${2:-}" == --update ]]; then
     nix flake update --flake "path:$PWD/nixos"
 elif [[ -t 0 ]] && command -v nuxos >/dev/null; then
-    # Older installers used { pkgs, ... }: {} or just {}.
+    # Older installers used { pkgs, ... }: {}. Accept a bare {} too.
     if [[ -r /etc/nixos/personal.nix ]] &&
         [[ $(grep -v '^[[:space:]]*#' /etc/nixos/personal.nix | tr -d '[:space:]') =~ ^(\{[[:alnum:]_,]*\.\.\.\}:)?\{\}$ ]]; then
         echo "Replacing empty personal.nix (including comments) to disable HTTP/2 for Nix downloads."
