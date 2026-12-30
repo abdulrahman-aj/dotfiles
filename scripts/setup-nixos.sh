@@ -12,7 +12,7 @@ setup_tailscale() {
         echo "Tailscale already connected"
         return
     fi
-    if ! read -r -p "Set up Tailscale now? [Y/n] " reply || [[ ${reply:-Y} != [Yy]* ]]; then
+    if ! read -r -p "Set up Tailscale and allow SSH logins over it? [Y/n] " reply || [[ ${reply:-Y} != [Yy]* ]]; then
         echo "Skipping Tailscale setup."
         return
     fi
@@ -23,8 +23,8 @@ setup_tailscale() {
     else
         nuxos enable tailscale || return 0
     fi
-    sudo tailscale up --operator="$USER" --timeout=2m || echo \
-        "Tailscale login skipped. To retry, run 'sudo tailscale up --operator=$USER'."
+    sudo tailscale up --ssh --operator="$USER" --timeout=2m || echo \
+        "Retry 'sudo tailscale up --ssh --operator=$USER' with any extra flags Tailscale listed above."
 }
 
 if [[ "${2:-}" == --update ]]; then
