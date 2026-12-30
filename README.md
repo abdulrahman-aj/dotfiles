@@ -10,11 +10,10 @@ On NuxOS or Arch, run this in a terminal:
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/abdulrahman-aj/dotfiles/main/install.sh)"
 ```
 
-This reuses an existing checkout in `~/dotfiles` without pulling. GitHub
-sign-in is optional. Sign in to push over HTTPS.
+This reuses an existing checkout in `~/dotfiles` without pulling.
 
-To set up manually, install Git, Make and GitHub CLI (on NixOS,
-`nix-shell -p git gnumake gh`), then run:
+To set up manually, install Git and Make (on NixOS, `nix-shell -p git gnumake`),
+then run:
 
 ```sh
 git clone https://github.com/abdulrahman-aj/dotfiles.git ~/dotfiles
@@ -39,20 +38,21 @@ On NixOS, `make` installs the apps listed in `nixos/flake.nix` with Home Manager
 without sudo. The system must provide the desktop, JetBrainsMono Nerd Font, Git, curl,
 nix-ld with the libraries Chrome needs and `~/.local/bin` on `PATH`.
 
-On Arch and NuxOS, `make` offers to set up Tailscale and allow SSH logins to
-this computer under your tailnet's rules. This step uses sudo. If you're
-already connected, `make` skips it. Run `sudo tailscale set --ssh` to enable
-Tailscale SSH on an existing connection.
-
-On NuxOS, the question comes before app downloads. If the service is missing,
-`nuxos enable tailscale` shows the change and asks you to confirm it. Answer `y`,
-then follow the sign-in link. You can skip this and run `make` again later.
-
-After the questions, `nuxos edit` applies `nixos/personal.nix` only if
+On NuxOS, before downloading apps, `nuxos edit` applies `nixos/personal.nix` only if
 `/etc/nixos/personal.nix` still matches the installer template. This asks for
 sudo and disables HTTP/2 so Nix can download over several connections.
 `make` installs apps and agents together. If either fails, fix the reported
 error and rerun `make`.
+
+On Arch and NuxOS, once Zen is installed and set as the default browser,
+`make` offers two optional sign-ins before asking whether to reboot.
+Skip either and run `make` again later.
+
+- Sign in to GitHub to push over HTTPS. Already signed in? This step is skipped.
+- Set up Tailscale with SSH under your tailnet's rules. This uses sudo.
+  On NuxOS, confirm `nuxos enable tailscale` if prompted, then follow the
+  sign-in link. If already connected, `make` skips this step. Run
+  `sudo tailscale set --ssh` to enable SSH on an existing connection.
 
 On other NixOS systems, set `services.tailscale.enable = true;` in `/etc/nixos`
 and run `sudo nixos-rebuild switch`, then `sudo tailscale up --operator=$USER`.

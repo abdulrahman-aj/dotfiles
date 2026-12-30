@@ -74,14 +74,16 @@ test_install() (
     bash install.sh
     [[ -e "$HOME/dotfiles/ran" ]] || fail 'installer did not use the local Makefile'
 
-    # Keep stdin a terminal. The third answer must still be there after both questions.
     cp nixos/personal.default.nix "$HOME/personal.nix"
     echo '# local settings' >> "$HOME/personal.nix"
     cp "$HOME/personal.nix" "$HOME/original"
-    printf 'n\nn\ndone\n' | script -qec 'bash scripts/setup-nixos.sh && read -r rest && test "$rest" = done' /dev/null \
-        || fail 'declining setup did not leave the terminal ready'
+    # Only the finish step should read the three answers (GitHub, Tailscale, reboot).
+    printf 'ready\nn\nn\nn\ndone\n' | script -qec '
+        bash scripts/setup-nixos.sh && read -r rest && test "$rest" = ready &&
+        bash scripts/finish-setup.sh && read -r rest && test "$rest" = done
+    ' /dev/null || fail 'setup asked questions at the wrong stage'
     cmp "$HOME/original" "$HOME/personal.nix" || fail 'overwrote personal settings'
-    [[ -e "$HOME/apps" && ! -e "$HOME/login" ]] || fail 'declining sign-in did not continue to apps'
+    [[ -e "$HOME/apps" && ! -e "$HOME/login" ]] || fail 'expected apps without signing in'
 
     printf '#!%s\n[[ $1 == shell ]] || exit 0\n[[ -e "$HOME/online" ]] || { echo offline >&2; exit 1; }\ntouch "$HOME/agents"\n' "$BASH" > "$bin/nix"
     local output

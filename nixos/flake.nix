@@ -79,7 +79,7 @@
         } ];
       };
       packages.x86_64-linux = {
-        inherit (pkgs) gh gnumake mise nodejs stow;
+        inherit (pkgs) gnumake mise nodejs stow;
         inherit (inputs.home-manager.packages.x86_64-linux) home-manager;
       };
     };
